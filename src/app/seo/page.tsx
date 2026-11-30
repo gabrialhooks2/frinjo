@@ -682,6 +682,37 @@ export default function SeoPage() {
         </div>
       </section>
 
+      {/* OPEN SOURCE */}
+      <section className="py-16 sm:py-20 bg-stone-50">
+        <div className="max-w-4xl mx-auto px-4">
+          <SectionHead
+            eyebrow="Open source"
+            title="The tools behind this audit are free on GitHub"
+            sub="The same checkers and agent workflows that power this page are open source — run them yourself, or star the repos to follow along."
+          />
+          <div className="grid gap-5 md:grid-cols-2 text-left">
+            <div className="rounded-3xl p-8 border-2 border-stone-200 bg-white">
+              <h3 className="font-display text-xl font-bold text-stone-900">SEO Agent Tools</h3>
+              <p className="text-sm text-stone-600 leading-relaxed mt-2 mb-5">
+                14 SEO checker tools, 8 step-by-step agent skills and BotView, the AI-visibility auditor — MIT licensed, with a public test suite.
+              </p>
+              <a href="https://github.com/rootsiemen/seo-agent-tools" target="_blank" rel="noopener noreferrer" className={btnOutline}>
+                View on GitHub <Icon name="arrow" className="w-5 h-5" />
+              </a>
+            </div>
+            <div className="rounded-3xl p-8 border-2 border-stone-200 bg-white">
+              <h3 className="font-display text-xl font-bold text-stone-900">Loophole</h3>
+              <p className="text-sm text-stone-600 leading-relaxed mt-2 mb-5">
+                A zero-dependency security scanner (71 rules, taint tracking) for JavaScript, Python, Go, PHP and Ruby — also on the GitHub Marketplace as an Action.
+              </p>
+              <a href="https://github.com/rootsiemen/loophole" target="_blank" rel="noopener noreferrer" className={btnOutline}>
+                View on GitHub <Icon name="arrow" className="w-5 h-5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* FAQ */}
       <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-3xl mx-auto px-4">

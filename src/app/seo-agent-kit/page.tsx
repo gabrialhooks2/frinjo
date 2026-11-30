@@ -25,7 +25,7 @@ export const metadata = {
   },
 };
 
-const GITHUB_URL = "https://github.com/rootsiemen/seo-agent-kit";
+const GITHUB_URL = "https://github.com/rootsiemen/seo-agent-tools";
 
 const appJsonLd = {
   "@context": "https://schema.org",
