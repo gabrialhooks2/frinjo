@@ -20,7 +20,7 @@ export default function LoopholeLayout({ children }: { children: React.ReactNode
               src="https://raw.githubusercontent.com/rootsiemen/loophole/main/assets/logo.png"
               alt="Loophole logo"
             />
-            Loophole <span className="ver">v1.2.2</span>
+            Loophole <span className="ver">v1.3.0</span>
           </Link>
           <div className="nav-links">
             <Link href="/loophole#checks">Checks</Link>
@@ -50,8 +50,8 @@ export default function LoopholeLayout({ children }: { children: React.ReactNode
             </span>
             <p>
               Free, open-source code security scanner. One Python file, zero
-              dependencies — 62 checks with taint tracking and a fix for every
-              finding.
+              dependencies — 99 checks with taint tracking, priority scores
+              and a fix for every finding.
             </p>
           </div>
           <nav className="lh-footer-links" aria-label="Loophole">

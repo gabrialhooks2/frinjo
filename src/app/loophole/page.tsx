@@ -5,7 +5,7 @@ import "./loophole.css";
 export const metadata: Metadata = {
   title: { absolute: "Loophole — Free Code Security Scanner" },
   description:
-    "Free zero-dependency security scanner — 62 checks for secrets, injection, XSS and weak crypto in JavaScript, Python, Go and PHP, plus a live Server Guard.",
+    "Free zero-dependency security scanner — 99 checks for secrets, injection, XSS and weak crypto in JavaScript, Python, Go, PHP, Ruby and C#, plus Terraform, Kubernetes and Dockerfiles, and a live Server Guard.",
   keywords: [
     "loophole",
     "security scanner",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "Loophole — Free Code Security Scanner" }],
     title: "Loophole — Free Code Security Scanner",
     description:
-      "One Python file, zero dependencies: 62 security checks with taint tracking and a fix for every finding — plus Server Guard, live protection for running servers.",
+      "One Python file, zero dependencies: 99 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
     url: "https://frinjo.me/loophole",
     type: "website",
   },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Loophole — Free Code Security Scanner",
     description:
-      "One Python file, zero dependencies: 62 security checks with taint tracking and a fix for every finding — plus Server Guard, live protection for running servers.",
+      "One Python file, zero dependencies: 99 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
     images: ["/og-default.jpg"],
   },
 };
@@ -50,7 +50,7 @@ const appJsonLd = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   author: { "@type": "Organization", name: "WebStore Pro", url: "https://frinjo.me" },
   description:
-    "Zero-dependency static security scanner in a single Python file. 62 checks for secrets, injection, XSS and more across JavaScript/TypeScript, Python, Go and PHP — with taint tracking, a fix for every finding, SARIF output and a GitHub Action. Includes Loophole Server Guard for live server protection.",
+    "Zero-dependency static security scanner in a single Python file. 99 checks for secrets, injection, XSS and more across JavaScript/TypeScript, Python, Go, PHP, Ruby and C#, plus Terraform, Kubernetes and Dockerfile checks — with taint tracking, priority scores that rank what to fix first, a fix for every finding, SARIF output and a GitHub Action. Includes Loophole Server Guard for live server protection.",
 };
 
 const breadcrumbJsonLd = {
@@ -125,13 +125,51 @@ const CHECK_NAMES = [
   "XXE002 — XML entity expansion via libxmljs",
   "XSS005 — Dynamic HTML via insertAdjacentHTML / v-html",
   "DESER002 — Unsafe deserialization (jsonpickle / v8.deserialize)",
+  "SEC006 — Credential in a known provider token format (GitHub/Stripe/Slack/database URI)",
+  "SQLI005 — SQL injection via string interpolation (Ruby)",
+  "CMD005 — Command injection (Ruby)",
+  "PATH003 — Predictable temp file name (Python mktemp)",
+  "EVAL003 — PHP extract()/parse_str() on request data",
+  "EVAL004 — Code injection via eval (Ruby)",
+  "DISP001 — Ruby dynamic dispatch on user-controlled names",
+  "REDOS002 — ReDoS / regex built from user input",
+  "RAND005 — Ruby rand for tokens/secrets",
+  "TLS004 — Go InsecureSkipVerify enabled",
+  "DESER003 — Unsafe deserialization (Ruby Marshal/YAML)",
+  "XSS006 — XSS via mark_safe / autoescape off (Python)",
+  "XSS007 — XSS via Rails html_safe / raw()",
+  "MASS001 — Rails mass assignment with raw params",
+  "PERM001 — World-writable file permissions (0777/0666)",
+  "BIND001 — Service bound to 0.0.0.0",
+  "SSH001 — SSH host-key verification disabled",
+  "TIMEOUT001 — HTTP request with no timeout (Python)",
+  "EXC001 — Exception silently swallowed (empty catch/except)",
+  "ASSERT001 — Python assert used as runtime validation",
+  "CLEAR001 — Cleartext FTP/Telnet protocol use",
+  "DOCK001 — Dockerfile with no USER (runs as root)",
+  "DOCK002 — Dockerfile base image unpinned or :latest",
+  "DOCK003 — Secret baked into Dockerfile ENV/ARG",
+  "DOCK004 — Remote script piped to shell in Dockerfile",
+  "DOCK005 — sudo installed in container image",
+  "LS001 — Token/secret stored in localStorage",
+  "MSG001 — postMessage with wildcard target origin",
+  "PPROF001 — Go pprof debug endpoints exposed",
+  "EXTRACT001 — Archive extraction without traversal filter",
+  "TF001 — Terraform: S3 bucket with a public ACL",
+  "TF002 — Terraform: security-group ingress open to 0.0.0.0/0",
+  "TF003 — Terraform: RDS storage encryption disabled",
+  "TF004 — Terraform: IAM policy with wildcard actions",
+  "KUB001 — Kubernetes: privileged container",
+  "KUB002 — Kubernetes: allowPrivilegeEscalation enabled",
+  "KUB003 — Kubernetes: pod shares a host namespace",
+  "KUB004 — Kubernetes: container image unpinned or :latest",
 ];
 
 const checksJsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Loophole — All 62 Security Checks",
-  numberOfItems: 62,
+  name: "Loophole — All 99 Security Checks",
+  numberOfItems: 99,
   itemListElement: CHECK_NAMES.map((name, i) => ({
     "@type": "ListItem",
     position: i + 1,
@@ -235,12 +273,27 @@ const CATEGORIES: CheckCategory[] = [
       { icon: "🛑", title: "TLS Validation Off (CERT_NONE)", desc: "Certificate checks disabled at the SSL layer — ssl.CERT_NONE, unverified contexts, or NODE_TLS_REJECT_UNAUTHORIZED=0 — let a fake server in.", pill: "high", pillLabel: "HIGH", code: "TLS003", isNew: true },
     ],
   },
+  {
+    key: "infra",
+    num: "07",
+    title: "☁️ Cloud & Infrastructure",
+    sub: "Your code is only half the attack surface — Loophole also reads the Terraform, Kubernetes and Docker files that run it.",
+    cards: [
+      { icon: "🏗️", title: "Terraform Misconfigurations", desc: "S3 buckets left public, security groups open to the whole internet (0.0.0.0/0), databases with encryption switched off, and IAM policies that allow everything — caught in your .tf files before they ship.", pill: "high", pillLabel: "HIGH", code: "TF001–004", isNew: true },
+      { icon: "☸️", title: "Kubernetes Risky Settings", desc: "Privileged containers, privilege escalation left on, pods sharing the host namespaces, and unpinned :latest images — the settings that turn one container into the whole cluster.", pill: "high", pillLabel: "HIGH", code: "KUB001–004", isNew: true },
+      { icon: "🐳", title: "Dockerfile Pitfalls", desc: "Containers running as root, secrets baked into the image, remote scripts piped straight into a shell, and sudo installed in production images.", pill: "high", pillLabel: "HIGH", code: "DOCK001–005", isNew: true },
+    ],
+  },
 ];
 
 const FAQS: [string, string][] = [
   [
     "What is Loophole?",
-    "Loophole is a free, open-source static security scanner that ships as a single Python file with zero dependencies. It scans JavaScript/TypeScript, Python, Go and PHP codebases with 62 checks — hardcoded secrets, SQL injection, XSS, command injection, weak crypto and more — using taint tracking, and explains why each finding matters and how to fix it.",
+    "Loophole is a free, open-source static security scanner that ships as a single Python file with zero dependencies. It scans JavaScript/TypeScript, Python, Go, PHP, Ruby and C# codebases — plus Terraform, Kubernetes manifests and Dockerfiles — with 99 checks: hardcoded secrets, SQL injection, XSS, command injection, weak crypto and more. It uses taint tracking, gives every finding a priority score (P1–P4) so you fix the worst holes first, and explains why each finding matters and how to fix it.",
+  ],
+  [
+    "What are priority scores?",
+    "Every finding carries a priority score from 0 to 100 and a band — P1 (fix now) through P4 — calculated from the finding's severity, whether taint tracking verified the data flow, and the class of weakness. Reports are sorted fix-first, and the score and band travel with the finding in JSON and SARIF output, so the most dangerous holes are always worked first.",
   ],
   [
     "How do I install Loophole?",
@@ -300,7 +353,7 @@ export default function LoopholePage() {
           <p className="sub">
             Loophole is a static security scanner that ships as <strong>one Python file</strong> with{" "}
             <strong>zero dependencies</strong>. Point it at a codebase and it finds hardcoded secrets,
-            injection flaws, XSS and more — then tells you <strong>why each one matters and how to fix it</strong>.
+            injection flaws, XSS and more — then ranks every finding by priority score and tells you <strong>why each one matters and how to fix it</strong>.
           </p>
           <div className="cta">
             <a className="btn primary" href={GITHUB}>
@@ -326,7 +379,7 @@ export default function LoopholePage() {
               {"\n\n"}
               <span style={{ color: "#e6edf3", fontWeight: 700 }}>Loophole found 55 issue(s): 9 critical, 29 high, 17 medium</span>
               {"\n\n"}
-              <span className="t-crit">CRITICAL</span> CMD001 Command injection via child_process (JS/TS){"\n"}
+              <span className="t-crit">CRITICAL</span> [P1] CMD001 Command injection via child_process (JS/TS){"\n"}
               {"  "}
               <span className="t-file">src/run.js:33</span> {" › exec(cmd, (err, out) => res.send(out));"}
               {"\n"}
@@ -339,7 +392,7 @@ export default function LoopholePage() {
               {"  "}
               <span className="t-fix">fix: use execFile/spawn with an argument array — never build shell strings from input.</span>
               {"\n\n"}
-              <span className="t-crit">CRITICAL</span> SEC003 Private key in source code{"\n"}
+              <span className="t-crit">CRITICAL</span> [P1] SEC003 Private key in source code{"\n"}
               {"  "}
               <span className="t-file">config.py:6</span> {" › PRIVATE_KEY = \"\"\"-----BEGIN RSA PRIVATE KEY-----"}
               {"\n"}
@@ -349,7 +402,7 @@ export default function LoopholePage() {
               {"  "}
               <span className="t-fix">fix: revoke the keypair, purge it from git history, load keys from a secrets manager.</span>
               {"\n\n"}
-              <span className="t-high">HIGH</span> {"    SQLI002 SQL injection via string formatting (Python)"}
+              <span className="t-high">HIGH</span> {" [P2]    SQLI002 SQL injection via string formatting (Python)"}
               {"\n"}
               {"  "}
               <span className="t-file">db.py:16</span> {" › cur.execute(\"SELECT * FROM users WHERE id = %s\" % uid)"}
@@ -368,11 +421,11 @@ export default function LoopholePage() {
       <div className="wrap">
         <div className="stats">
           <div className="stat">
-            <div className="n">62</div>
+            <div className="n">99</div>
             <div className="l">security checks</div>
           </div>
           <div className="stat">
-            <div className="n">5</div>
+            <div className="n">7</div>
             <div className="l">languages covered</div>
           </div>
           <div className="stat">
@@ -394,7 +447,7 @@ export default function LoopholePage() {
             <span className="sec-num">Fig. 01</span>
             <h2>Built like a tool developers actually keep</h2>
           </div>
-          <div className="steps">
+          <div className="steps steps4">
             <div className="step">
               <div className="no">TAINT TRACKING</div>
               <h3>Data-flow, not grep</h3>
@@ -404,6 +457,15 @@ export default function LoopholePage() {
                   req.query.cmd → cmd → exec
                 </span>{" "}
                 — so findings are real, reachable flows instead of keyword noise.
+              </p>
+            </div>
+            <div className="step">
+              <div className="no">PRIORITY SCORES</div>
+              <h3>Fix first, not first-found</h3>
+              <p>
+                Every finding carries a priority score (0–100) and a band — <strong>P1 to P4</strong> —
+                built from its severity, whether taint tracking verified the flow, and the weakness
+                class. Reports come out sorted fix-first, so the worst holes are always on top.
               </p>
             </div>
             <div className="step">
@@ -425,20 +487,20 @@ export default function LoopholePage() {
           </div>
         </section>
 
-        {/* THE 62 CHECKS */}
+        {/* THE 99 CHECKS */}
         <section id="checks">
           <div className="sec-head">
             <span className="sec-num">Fig. 02</span>
-            <h2>62 security tools. Zero jargon.</h2>
+            <h2>99 security tools. Zero jargon.</h2>
           </div>
           <p className="lead">
             Every check Loophole runs, explained the way you&apos;d explain it to a friend. Big plain name
             first — the technical code stays small, for those who want it.{" "}
-            <strong>All 62 run together in every scan</strong>; nothing to select or configure.
+            <strong>All 99 run together in every scan</strong>; nothing to select or configure.
           </p>
           <ChecksGrid categories={CATEGORIES} />
           <div className="strip">
-            Every scan runs <b>all 62 tools together</b> — point Loophole at your project, get one report
+            Every scan runs <b>all 99 tools together</b> — point Loophole at your project, get one report
             with a plain-English why and a concrete fix for every finding.
           </div>
         </section>
@@ -499,7 +561,7 @@ export default function LoopholePage() {
               Every incident is stored in SQLite, and a local dashboard shows top attackers, active bans
               and recent incidents. The fake SSH server, fake WordPress and phpMyAdmin logins and fake{" "}
               <span className="mono">.env</span> catch probers red-handed — any touch of a decoy is a HIGH
-              incident. And because it&apos;s Loophole, Server Guard runs the same 62 code checks against
+              incident. And because it&apos;s Loophole, Server Guard runs the same 99 code checks against
               the server&apos;s code on a schedule: new critical or high findings raise the same alarm and
               the same alerts.
             </p>
@@ -568,7 +630,7 @@ export default function LoopholePage() {
           </div>
           <p className="lead">
             Clone it, run it. Machine-readable output for pipelines, human output for people, and{" "}
-            <strong>--fix-dry</strong> prints mechanical fix suggestions as diffs — it never touches your
+            <strong>--fix-dry</strong> prints ready-made fix suggestions as diffs for 16 rules — it never touches your
             files uninvited.
           </p>
           <div className="grid2">
@@ -730,8 +792,8 @@ export default function LoopholePage() {
             <a className="btn primary" href={GITHUB}>
               Star it on GitHub
             </a>
-            <a className="btn" href="https://github.com/rootsiemen/loophole/releases/tag/v1.2.2">
-              v1.2.2 release notes
+            <a className="btn" href="https://github.com/rootsiemen/loophole/releases/tag/v1.3.0">
+              v1.3.0 release notes
             </a>
           </div>
         </section>

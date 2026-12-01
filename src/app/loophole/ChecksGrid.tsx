@@ -23,14 +23,15 @@ export interface CheckCategory {
 }
 
 const CHIP_LABELS: Record<string, string> = {
-  all: "All 62 tools",
-  new: "🆕 11 New Tools",
+  all: "All 99 tools",
+  new: "🆕 14 New Tools",
   keys: "🔑 Passwords & Keys",
   db: "🗄️ Database",
   entry: "🚪 Entry Points",
   files: "📁 Files",
   login: "🔐 Login & Settings",
   crypto: "🔒 Encryption",
+  infra: "☁️ Cloud & Infrastructure",
 };
 
 export default function ChecksGrid({ categories }: { categories: CheckCategory[] }) {
