@@ -1,33 +1,33 @@
 import Link from "next/link";
-import "./loophole.css";
+import "./loophalt.css";
 
-const GITHUB = "https://github.com/rootsiemen/loophole";
+const GITHUB = "https://github.com/rootsiemen/loophalt";
 const MARKETPLACE = "https://github.com/marketplace/actions/loophole-security-scan";
 
 /**
- * Standalone Loophole chrome: /loophole renders WITHOUT the WebStore Pro
+ * Standalone Loophalt chrome: /loophalt renders WITHOUT the WebStore Pro
  * site theme (see components/SiteChrome). This layout gives every
- * /loophole route its own brand bar and footer instead.
+ * /loophalt route its own brand bar and footer instead.
  */
-export default function LoopholeLayout({ children }: { children: React.ReactNode }) {
+export default function LoophaltLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="lh-root">
       <div className="lh-nav">
         <div className="wrap nav-in">
-          <Link className="brand" href="/loophole">
+          <Link className="brand" href="/loophalt">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="https://raw.githubusercontent.com/rootsiemen/loophole/main/assets/logo.png"
-              alt="Loophole logo"
+              src="https://raw.githubusercontent.com/rootsiemen/loophalt/main/assets/logo.png"
+              alt="Loophalt logo"
             />
-            Loophole <span className="ver">v1.3.0</span>
+            Loophalt <span className="ver">v1.4.0</span>
           </Link>
           <div className="nav-links">
-            <Link href="/loophole#checks">Checks</Link>
-            <Link href="/loophole#server-guard">Server Guard</Link>
-            <Link href="/loophole#usage">Usage</Link>
-            <Link href="/loophole#action">GitHub Action</Link>
-            <Link href="/loophole#faq">FAQ</Link>
+            <Link href="/loophalt#checks">Checks</Link>
+            <Link href="/loophalt#server-guard">Server Guard</Link>
+            <Link href="/loophalt#usage">Usage</Link>
+            <Link href="/loophalt#action">GitHub Action</Link>
+            <Link href="/loophalt#faq">FAQ</Link>
             <a className="gh-btn" href={GITHUB}>
               GitHub
             </a>
@@ -43,10 +43,10 @@ export default function LoopholeLayout({ children }: { children: React.ReactNode
             <span className="brand">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://raw.githubusercontent.com/rootsiemen/loophole/main/assets/logo.png"
-                alt="Loophole logo"
+                src="https://raw.githubusercontent.com/rootsiemen/loophalt/main/assets/logo.png"
+                alt="Loophalt logo"
               />
-              Loophole
+              Loophalt
             </span>
             <p>
               Free, open-source code security scanner. One Python file, zero
@@ -54,15 +54,15 @@ export default function LoopholeLayout({ children }: { children: React.ReactNode
               and a fix for every finding.
             </p>
           </div>
-          <nav className="lh-footer-links" aria-label="Loophole">
+          <nav className="lh-footer-links" aria-label="Loophalt">
             <a href={GITHUB}>GitHub</a>
             <a href={MARKETPLACE}>GitHub Marketplace</a>
-            <Link href="/loophole/terms">Terms of Use</Link>
-            <Link href="/loophole/privacy">Privacy Policy</Link>
+            <Link href="/loophalt/terms">Terms of Use</Link>
+            <Link href="/loophalt/privacy">Privacy Policy</Link>
           </nav>
         </div>
         <div className="wrap lh-footer-base">
-          <span>© 2026 Loophole — released under the MIT License.</span>
+          <span>© 2026 Loophalt — released under the MIT License.</span>
           <span>Scans run 100% locally. No accounts, no telemetry.</span>
         </div>
       </footer>

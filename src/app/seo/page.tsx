@@ -701,11 +701,11 @@ export default function SeoPage() {
               </a>
             </div>
             <div className="rounded-3xl p-8 border-2 border-stone-200 bg-white">
-              <h3 className="font-display text-xl font-bold text-stone-900">Loophole</h3>
+              <h3 className="font-display text-xl font-bold text-stone-900">Loophalt</h3>
               <p className="text-sm text-stone-600 leading-relaxed mt-2 mb-5">
-                A zero-dependency security scanner (71 rules, taint tracking) for JavaScript, Python, Go, PHP and Ruby — also on the GitHub Marketplace as an Action.
+                A zero-dependency security scanner (99 rules, taint tracking) for JavaScript, Python, Go, PHP and Ruby — also on the GitHub Marketplace as an Action.
               </p>
-              <a href="https://github.com/rootsiemen/loophole" target="_blank" rel="noopener noreferrer" className={btnOutline}>
+              <a href="https://github.com/rootsiemen/loophalt" target="_blank" rel="noopener noreferrer" className={btnOutline}>
                 View on GitHub <Icon name="arrow" className="w-5 h-5" />
               </a>
             </div>

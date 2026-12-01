@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import ChecksGrid, { type CheckCategory } from "./ChecksGrid";
-import "./loophole.css";
+import "./loophalt.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Loophole — Free Code Security Scanner" },
+  title: { absolute: "Loophalt — Free Code Security Scanner" },
   description:
     "Free zero-dependency security scanner — 99 checks for secrets, injection, XSS and weak crypto in JavaScript, Python, Go, PHP, Ruby and C#, plus Terraform, Kubernetes and Dockerfiles, and a live Server Guard.",
   keywords: [
-    "loophole",
+    "loophalt",
     "security scanner",
     "static analysis",
     "sast tool",
@@ -18,39 +18,39 @@ export const metadata: Metadata = {
     "server intrusion detection",
     "free security tools",
   ],
-  alternates: { canonical: "https://frinjo.me/loophole" },
+  alternates: { canonical: "https://frinjo.me/loophalt" },
   openGraph: {
-    images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "Loophole — Free Code Security Scanner" }],
-    title: "Loophole — Free Code Security Scanner",
+    images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "Loophalt — Free Code Security Scanner" }],
+    title: "Loophalt — Free Code Security Scanner",
     description:
       "One Python file, zero dependencies: 99 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
-    url: "https://frinjo.me/loophole",
+    url: "https://frinjo.me/loophalt",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Loophole — Free Code Security Scanner",
+    title: "Loophalt — Free Code Security Scanner",
     description:
       "One Python file, zero dependencies: 99 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
     images: ["/og-default.jpg"],
   },
 };
 
-const GITHUB = "https://github.com/rootsiemen/loophole";
+const GITHUB = "https://github.com/rootsiemen/loophalt";
 
 const appJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Loophole",
+  name: "Loophalt",
   applicationCategory: "SecurityApplication",
   operatingSystem: "Windows, macOS, Linux",
-  url: "https://frinjo.me/loophole",
+  url: "https://frinjo.me/loophalt",
   license: "https://opensource.org/licenses/MIT",
   downloadUrl: GITHUB,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   author: { "@type": "Organization", name: "WebStore Pro", url: "https://frinjo.me" },
   description:
-    "Zero-dependency static security scanner in a single Python file. 99 checks for secrets, injection, XSS and more across JavaScript/TypeScript, Python, Go, PHP, Ruby and C#, plus Terraform, Kubernetes and Dockerfile checks — with taint tracking, priority scores that rank what to fix first, a fix for every finding, SARIF output and a GitHub Action. Includes Loophole Server Guard for live server protection.",
+    "Zero-dependency static security scanner in a single Python file. 99 checks for secrets, injection, XSS and more across JavaScript/TypeScript, Python, Go, PHP, Ruby and C#, plus Terraform, Kubernetes and Dockerfile checks — with taint tracking, priority scores that rank what to fix first, a fix for every finding, SARIF output and a GitHub Action. Includes Loophalt Server Guard for live server protection.",
 };
 
 const breadcrumbJsonLd = {
@@ -59,7 +59,7 @@ const breadcrumbJsonLd = {
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: "https://frinjo.me/" },
     { "@type": "ListItem", position: 2, name: "Free Tools", item: "https://frinjo.me/tools" },
-    { "@type": "ListItem", position: 3, name: "Loophole", item: "https://frinjo.me/loophole" },
+    { "@type": "ListItem", position: 3, name: "Loophalt", item: "https://frinjo.me/loophalt" },
   ],
 };
 
@@ -168,7 +168,7 @@ const CHECK_NAMES = [
 const checksJsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Loophole — All 99 Security Checks",
+  name: "Loophalt — All 99 Security Checks",
   numberOfItems: 99,
   itemListElement: CHECK_NAMES.map((name, i) => ({
     "@type": "ListItem",
@@ -277,7 +277,7 @@ const CATEGORIES: CheckCategory[] = [
     key: "infra",
     num: "07",
     title: "☁️ Cloud & Infrastructure",
-    sub: "Your code is only half the attack surface — Loophole also reads the Terraform, Kubernetes and Docker files that run it.",
+    sub: "Your code is only half the attack surface — Loophalt also reads the Terraform, Kubernetes and Docker files that run it.",
     cards: [
       { icon: "🏗️", title: "Terraform Misconfigurations", desc: "S3 buckets left public, security groups open to the whole internet (0.0.0.0/0), databases with encryption switched off, and IAM policies that allow everything — caught in your .tf files before they ship.", pill: "high", pillLabel: "HIGH", code: "TF001–004", isNew: true },
       { icon: "☸️", title: "Kubernetes Risky Settings", desc: "Privileged containers, privilege escalation left on, pods sharing the host namespaces, and unpinned :latest images — the settings that turn one container into the whole cluster.", pill: "high", pillLabel: "HIGH", code: "KUB001–004", isNew: true },
@@ -288,32 +288,32 @@ const CATEGORIES: CheckCategory[] = [
 
 const FAQS: [string, string][] = [
   [
-    "What is Loophole?",
-    "Loophole is a free, open-source static security scanner that ships as a single Python file with zero dependencies. It scans JavaScript/TypeScript, Python, Go, PHP, Ruby and C# codebases — plus Terraform, Kubernetes manifests and Dockerfiles — with 99 checks: hardcoded secrets, SQL injection, XSS, command injection, weak crypto and more. It uses taint tracking, gives every finding a priority score (P1–P4) so you fix the worst holes first, and explains why each finding matters and how to fix it.",
+    "What is Loophalt?",
+    "Loophalt is a free, open-source static security scanner that ships as a single Python file with zero dependencies. It scans JavaScript/TypeScript, Python, Go, PHP, Ruby and C# codebases — plus Terraform, Kubernetes manifests and Dockerfiles — with 99 checks: hardcoded secrets, SQL injection, XSS, command injection, weak crypto and more. It uses taint tracking, gives every finding a priority score (P1–P4) so you fix the worst holes first, and explains why each finding matters and how to fix it.",
   ],
   [
     "What are priority scores?",
     "Every finding carries a priority score from 0 to 100 and a band — P1 (fix now) through P4 — calculated from the finding's severity, whether taint tracking verified the data flow, and the class of weakness. Reports are sorted fix-first, and the score and band travel with the finding in JSON and SARIF output, so the most dangerous holes are always worked first.",
   ],
   [
-    "How do I install Loophole?",
-    "There is nothing to install: clone the GitHub repository and run python3 loophole.py scan ./your-project. If Python 3.8+ runs — laptop, CI runner or air-gapped box — Loophole runs, fully offline, in seconds.",
+    "How do I install Loophalt?",
+    "There is nothing to install: clone the GitHub repository and run python3 loophalt.py scan ./your-project. If Python 3.8+ runs — laptop, CI runner or air-gapped box — Loophalt runs, fully offline, in seconds.",
   ],
   [
-    "Does Loophole send my code to a server?",
-    "No. Loophole runs entirely on your own machine: no accounts, no telemetry, no API keys and no network calls. Your code never leaves the box you scan it on.",
+    "Does Loophalt send my code to a server?",
+    "No. Loophalt runs entirely on your own machine: no accounts, no telemetry, no API keys and no network calls. Your code never leaves the box you scan it on.",
   ],
   [
-    "How do I run Loophole in CI?",
-    "Use the official GitHub Action, rootsiemen/loophole@v1: it scans on every push and pull request and uploads SARIF results to your repository's Security tab. From the CLI, Loophole exits with code 1 on critical/high findings, so any pipeline can fail the build exactly when it should.",
+    "How do I run Loophalt in CI?",
+    "Use the official GitHub Action, rootsiemen/loophalt@v1: it scans on every push and pull request and uploads SARIF results to your repository's Security tab. From the CLI, Loophalt exits with code 1 on critical/high findings, so any pipeline can fail the build exactly when it should.",
   ],
   [
-    "What is Loophole Server Guard?",
-    "Server Guard is Loophole's runtime companion. It watches live web (Apache/Nginx) and SSH/auth logs, scores every suspicious IP, and alerts you — terminal, email, Telegram or webhook — with the attacker's IP. Repeat offenders are auto-banned at the firewall (iptables, nft or ufw), whitelist-protected and dry-run by default, and decoy honeypot ports catch anyone poking around. It also runs Loophole's code scans on a schedule, so code holes and live attacks appear in one dashboard.",
+    "What is Loophalt Server Guard?",
+    "Server Guard is Loophalt's runtime companion. It watches live web (Apache/Nginx) and SSH/auth logs, scores every suspicious IP, and alerts you — terminal, email, Telegram or webhook — with the attacker's IP. Repeat offenders are auto-banned at the firewall (iptables, nft or ufw), whitelist-protected and dry-run by default, and decoy honeypot ports catch anyone poking around. It also runs Loophalt's code scans on a schedule, so code holes and live attacks appear in one dashboard.",
   ],
   [
-    "Is Loophole really free?",
-    "Yes. Loophole and Server Guard are MIT-licensed open source on GitHub — free for personal and commercial use, with no paid tier, no sign-up and no usage limits.",
+    "Is Loophalt really free?",
+    "Yes. Loophalt and Server Guard are MIT-licensed open source on GitHub — free for personal and commercial use, with no paid tier, no sign-up and no usage limits.",
   ],
 ];
 
@@ -335,7 +335,7 @@ function GhIcon() {
   );
 }
 
-export default function LoopholePage() {
+export default function LoophaltPage() {
   return (
     <div className="lh-root" id="top">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd) }} />
@@ -351,13 +351,13 @@ export default function LoopholePage() {
             Find the security holes in your code — <span className="grad">before someone else does.</span>
           </h1>
           <p className="sub">
-            Loophole is a static security scanner that ships as <strong>one Python file</strong> with{" "}
+            Loophalt is a static security scanner that ships as <strong>one Python file</strong> with{" "}
             <strong>zero dependencies</strong>. Point it at a codebase and it finds hardcoded secrets,
             injection flaws, XSS and more — then ranks every finding by priority score and tells you <strong>why each one matters and how to fix it</strong>.
           </p>
           <div className="cta">
             <a className="btn primary" href={GITHUB}>
-              Get Loophole — it&apos;s free
+              Get Loophalt — it&apos;s free
             </a>
             <a className="btn" href="#output">
               See a real scan ↓
@@ -372,12 +372,12 @@ export default function LoopholePage() {
               <span className="dot" style={{ background: "#f85149" }}></span>
               <span className="dot" style={{ background: "#d29922" }}></span>
               <span className="dot" style={{ background: "#3fb950" }}></span>
-              <span className="term-title">zsh — loophole scan</span>
+              <span className="term-title">zsh — loophalt scan</span>
             </div>
             <div className="term-body">
-              <span className="t-prompt">➜ ~</span> <span className="t-cmd">python3 loophole.py scan ./api-server</span>
+              <span className="t-prompt">➜ ~</span> <span className="t-cmd">python3 loophalt.py scan ./api-server</span>
               {"\n\n"}
-              <span style={{ color: "#e6edf3", fontWeight: 700 }}>Loophole found 55 issue(s): 9 critical, 29 high, 17 medium</span>
+              <span style={{ color: "#e6edf3", fontWeight: 700 }}>Loophalt found 55 issue(s): 9 critical, 29 high, 17 medium</span>
               {"\n\n"}
               <span className="t-crit">CRITICAL</span> [P1] CMD001 Command injection via child_process (JS/TS){"\n"}
               {"  "}
@@ -438,7 +438,7 @@ export default function LoopholePage() {
           </div>
         </div>
         <p className="table-note" style={{ textAlign: "center" }}>
-          DOGFOODED — LOOPHOLE SCANS ITS OWN CODEBASE CLEAN · GITHUB ACTION VERIFIED IN CI · SARIF → GITHUB SECURITY TAB
+          DOGFOODED — LOOPHALT SCANS ITS OWN CODEBASE CLEAN · GITHUB ACTION VERIFIED IN CI · SARIF → GITHUB SECURITY TAB
         </p>
 
         {/* HOW IT WORKS / FEATURES */}
@@ -452,7 +452,7 @@ export default function LoopholePage() {
               <div className="no">TAINT TRACKING</div>
               <h3>Data-flow, not grep</h3>
               <p>
-                Loophole follows user input from source to sink —{" "}
+                Loophalt follows user input from source to sink —{" "}
                 <span className="mono" style={{ color: "var(--purple)" }}>
                   req.query.cmd → cmd → exec
                 </span>{" "}
@@ -481,7 +481,7 @@ export default function LoopholePage() {
               <h3>No platform. No account.</h3>
               <p>
                 No SaaS onboarding, no required config, no telemetry, no API keys. If Python 3 runs —
-                laptop, CI runner, air-gapped box — Loophole runs. Offline, in seconds.
+                laptop, CI runner, air-gapped box — Loophalt runs. Offline, in seconds.
               </p>
             </div>
           </div>
@@ -494,13 +494,13 @@ export default function LoopholePage() {
             <h2>99 security tools. Zero jargon.</h2>
           </div>
           <p className="lead">
-            Every check Loophole runs, explained the way you&apos;d explain it to a friend. Big plain name
+            Every check Loophalt runs, explained the way you&apos;d explain it to a friend. Big plain name
             first — the technical code stays small, for those who want it.{" "}
             <strong>All 99 run together in every scan</strong>; nothing to select or configure.
           </p>
           <ChecksGrid categories={CATEGORIES} />
           <div className="strip">
-            Every scan runs <b>all 99 tools together</b> — point Loophole at your project, get one report
+            Every scan runs <b>all 99 tools together</b> — point Loophalt at your project, get one report
             with a plain-English why and a concrete fix for every finding.
           </div>
         </section>
@@ -509,13 +509,13 @@ export default function LoopholePage() {
         <section id="server-guard">
           <div className="sec-head">
             <span className="sec-num">Fig. 03</span>
-            <h2>Loophole Server Guard — protection for running servers</h2>
+            <h2>Loophalt Server Guard — protection for running servers</h2>
           </div>
           <p className="lead">
-            Scanning code is only half the job. <strong>Loophole Server Guard</strong> watches your live web
+            Scanning code is only half the job. <strong>Loophalt Server Guard</strong> watches your live web
             and SSH logs, scores every suspicious IP, rings the alarm — terminal, email, Telegram or
             webhook — and auto-bans repeat offenders at the firewall, whitelist-protected and dry-run by
-            default. It even runs Loophole&apos;s own scans on the server&apos;s code on a schedule, so{" "}
+            default. It even runs Loophalt&apos;s own scans on the server&apos;s code on a schedule, so{" "}
             <strong>code holes and live attacks land in one dashboard</strong>.
           </p>
           <div className="steps steps4">
@@ -561,7 +561,7 @@ export default function LoopholePage() {
               Every incident is stored in SQLite, and a local dashboard shows top attackers, active bans
               and recent incidents. The fake SSH server, fake WordPress and phpMyAdmin logins and fake{" "}
               <span className="mono">.env</span> catch probers red-handed — any touch of a decoy is a HIGH
-              incident. And because it&apos;s Loophole, Server Guard runs the same 99 code checks against
+              incident. And because it&apos;s Loophalt, Server Guard runs the same 99 code checks against
               the server&apos;s code on a schedule: new critical or high findings raise the same alarm and
               the same alerts.
             </p>
@@ -572,7 +572,7 @@ export default function LoopholePage() {
               <span className="cm"># one-shot analysis of an existing log</span>
               {"\n"}
               python3 sitealarm.py scan-log /var/log/nginx/access.log{"\n\n"}
-              <span className="cm"># run Loophole&apos;s code checks against the server&apos;s code, right now</span>
+              <span className="cm"># run Loophalt&apos;s code checks against the server&apos;s code, right now</span>
               {"\n"}
               python3 sitealarm.py codescan{"\n\n"}
               <span className="cm"># daemon — watch logs + honeypot + scheduled code scans</span>
@@ -612,7 +612,7 @@ export default function LoopholePage() {
             <div className="step">
               <div className="no">DASHBOARD</div>
               <h3>One page, whole picture</h3>
-              <p>Totals, counts by rule and source, top attacker IPs, active bans and recent incidents — plus the Loophole code-security section.</p>
+              <p>Totals, counts by rule and source, top attacker IPs, active bans and recent incidents — plus the Loophalt code-security section.</p>
             </div>
             <div className="step">
               <div className="no">SERVICE-READY</div>
@@ -644,19 +644,19 @@ export default function LoopholePage() {
               <pre>
                 <span className="c"># clone — that&apos;s the entire install</span>
                 {"\n"}
-                git clone https://github.com/rootsiemen/loophole{"\n"}
-                <span className="k">cd</span> loophole{"\n\n"}
+                git clone https://github.com/rootsiemen/loophalt{"\n"}
+                <span className="k">cd</span> loophalt{"\n\n"}
                 <span className="c"># scan a project</span>
                 {"\n"}
-                python3 loophole.py scan ./your-project{"\n\n"}
+                python3 loophalt.py scan ./your-project{"\n\n"}
                 <span className="c"># only criticals and highs, specific folder</span>
                 {"\n"}
-                python3 loophole.py scan ./src \{"\n"}
+                python3 loophalt.py scan ./src \{"\n"}
                 {"  --severity critical,high"}
                 {"\n\n"}
                 <span className="c"># preview fixes as diffs (dry run)</span>
                 {"\n"}
-                python3 loophole.py scan . --fix-dry
+                python3 loophalt.py scan . --fix-dry
               </pre>
             </div>
             <div className="code">
@@ -669,15 +669,15 @@ export default function LoopholePage() {
               <pre>
                 <span className="c"># JSON for your own tooling</span>
                 {"\n"}
-                python3 loophole.py scan . --json{"\n\n"}
+                python3 loophalt.py scan . --json{"\n\n"}
                 <span className="c"># SARIF 2.1.0 for code scanning UIs</span>
                 {"\n"}
-                python3 loophole.py scan . --sarif{"\n\n"}
+                python3 loophalt.py scan . --sarif{"\n\n"}
                 <span className="c"># exit code 1 on critical/high findings,</span>
                 {"\n"}
                 <span className="c"># so CI fails the build exactly when it should</span>
                 {"\n"}
-                python3 loophole.py scan . ; <span className="k">echo</span> $?
+                python3 loophalt.py scan . ; <span className="k">echo</span> $?
               </pre>
             </div>
           </div>
@@ -690,7 +690,7 @@ export default function LoopholePage() {
             <h2>First-class in GitHub Actions</h2>
           </div>
           <p className="lead">
-            The official Action runs Loophole on every push and pull request and uploads SARIF results to
+            The official Action runs Loophalt on every push and pull request and uploads SARIF results to
             your repository&apos;s <strong>Security tab</strong> — findings show up where your team already
             reviews code.
           </p>
@@ -713,7 +713,7 @@ export default function LoopholePage() {
                 <span className="k">jobs:</span>
                 {"\n"}
                 {"  "}
-                <span className="k">loophole:</span>
+                <span className="k">loophalt:</span>
                 {"\n"}
                 {"    "}
                 <span className="k">runs-on:</span> ubuntu-latest{"\n"}
@@ -723,7 +723,7 @@ export default function LoopholePage() {
                 {"      - "}
                 <span className="k">uses:</span> actions/checkout@v4{"\n"}
                 {"      - "}
-                <span className="k">uses:</span> <span className="f">rootsiemen/loophole@v1</span>
+                <span className="k">uses:</span> <span className="f">rootsiemen/loophalt@v1</span>
               </pre>
             </div>
             <div>
@@ -762,7 +762,7 @@ export default function LoopholePage() {
         <section id="faq">
           <div className="sec-head">
             <span className="sec-num">Fig. 06</span>
-            <h2>Loophole questions, answered</h2>
+            <h2>Loophalt questions, answered</h2>
           </div>
           <div>
             {FAQS.map(([q, a]) => (
@@ -784,7 +784,7 @@ export default function LoopholePage() {
             <h2>Open source, built in the open</h2>
           </div>
           <p className="lead">
-            Loophole is MIT-licensed and maintained in public. A new rule is one focused function plus
+            Loophalt is MIT-licensed and maintained in public. A new rule is one focused function plus
             fixtures — the codebase is a single readable file, so your first contribution is an afternoon,
             not a week.
           </p>
@@ -792,8 +792,8 @@ export default function LoopholePage() {
             <a className="btn primary" href={GITHUB}>
               Star it on GitHub
             </a>
-            <a className="btn" href="https://github.com/rootsiemen/loophole/releases/tag/v1.3.0">
-              v1.3.0 release notes
+            <a className="btn" href="https://github.com/rootsiemen/loophalt/releases/tag/v1.4.0">
+              v1.4.0 release notes
             </a>
           </div>
         </section>

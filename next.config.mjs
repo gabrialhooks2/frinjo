@@ -13,6 +13,21 @@ const nextConfig = {
         destination: "/seo",
         permanent: true,
       },
+      {
+        source: "/loophole",
+        destination: "/loophalt",
+        permanent: true,
+      },
+      {
+        source: "/loophole/privacy",
+        destination: "/loophalt/privacy",
+        permanent: true,
+      },
+      {
+        source: "/loophole/terms",
+        destination: "/loophalt/terms",
+        permanent: true,
+      },
     ];
   },
 };

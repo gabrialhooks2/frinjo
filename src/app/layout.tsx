@@ -115,7 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* 100% privacy-first analytics */}
         <script async src="https://scripts.simpleanalyticscdn.com/latest.js" />
         {/* Zanderio AI chat widget loads via <ZanderioWidget /> in SiteChrome
-            (not here) so the standalone /loophole pages stay widget-free. */}
+            (not here) so the standalone /loophalt pages stay widget-free. */}
       </body>
     </html>
   );

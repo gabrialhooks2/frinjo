@@ -61,7 +61,7 @@ const STACK = [
   ["PostgreSQL, Turso & Prisma-style data layers", "Real databases behind your products, orders, listings and accounts — no spreadsheet hacks."],
   ["Payments & ordering", "Stripe, PayPal, JazzCash/Easypaisa, Cash on Delivery and one-tap WhatsApp ordering."],
   ["SEO built in", "Proper titles, descriptions, schema and sitemaps from day one — plus 100+ free tools I built and rank on this very site."],
-  ["Open source", "I maintain Loophole, an open-source security scanner, and BotView, an AI-visibility auditor — both free on GitHub."],
+  ["Open source", "I maintain Loophalt, an open-source security scanner, and BotView, an AI-visibility auditor — both free on GitHub."],
 ];
 
 const SELECTED_WORK = [
@@ -102,7 +102,7 @@ export default function AboutPage() {
           <p className="mt-4 text-stone-600 leading-relaxed max-w-3xl">
             Alongside client work, I build and maintain my own products: a US attorney directory with 833 listings,
             a leads platform, a disposable email service, and 100+ free online calculators and tools on this site —
-            plus open-source tools like the Loophole security scanner. That same production experience goes into
+            plus open-source tools like the Loophalt security scanner. That same production experience goes into
             every client website I deliver.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">

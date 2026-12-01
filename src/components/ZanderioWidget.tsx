@@ -13,7 +13,7 @@ import { useEffect } from "react";
  * This used to be a plain <script> tag in the root layout <head>, which
  * made it appear on EVERY page. It now loads from here instead, and
  * SiteChrome only renders this component outside the standalone
- * /loophole section, so the Loophole pages stay completely widget-free
+ * /loophalt section, so the Loophalt pages stay completely widget-free
  * (user order, 2026-11-27).
  */
 const LOADER_SRC = "https://cdn.zanderio.ai/widget/loader.js";

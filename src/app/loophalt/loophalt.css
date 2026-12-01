@@ -1,5 +1,5 @@
-/* Loophole theme — ported from the Loophole site (index.html + tools.html)
-   and scoped under .lh-root so it styles ONLY the /loophole page and never
+/* Loophalt theme — ported from the Loophalt site (index.html + tools.html)
+   and scoped under .lh-root so it styles ONLY the /loophalt page and never
    leaks into Frinjo's global theme. */
 .lh-root {
   --bg: #0a0c10; --bg2: #0d1117; --panel: #0d1117; --panel2: #11161f;
@@ -22,7 +22,7 @@
 .lh-root .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 .lh-root .mono { font-family: var(--mono); }
 
-/* ---------- in-page brand bar (the Loophole site's nav, static inside Frinjo) ---------- */
+/* ---------- in-page brand bar (the Loophalt site's nav, static inside Frinjo) ---------- */
 .lh-root .lh-nav { position: relative; z-index: 50; background: rgba(10, 12, 16, .82); border-bottom: 1px solid var(--line); }
 .lh-root .nav-in { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 .lh-root .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 1.05rem; }
@@ -155,7 +155,7 @@
 .lh-root .cmdpre { background: #0d1117; border: 1px solid var(--line2); border-radius: 12px; padding: 16px 18px; font-family: var(--mono); font-size: .84rem; line-height: 1.65; overflow-x: auto; color: #c9d4e3; margin-top: 14px; white-space: pre; }
 .lh-root .cm { color: #5b6b80; }
 
-/* ---------- FAQ (Loophole-themed details) ---------- */
+/* ---------- FAQ (Loophalt-themed details) ---------- */
 .lh-root .faq { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin-bottom: 12px; overflow: hidden; }
 .lh-root .faq summary { cursor: pointer; list-style: none; padding: 18px 20px; font-weight: 650; font-size: 1rem; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .lh-root .faq summary::-webkit-details-marker { display: none; }
@@ -167,7 +167,7 @@
 .lh-root .closing { padding-bottom: 72px; }
 @media (max-width: 820px) { .lh-root .hero h1 { font-size: 2.4rem; } }
 
-/* ---------- standalone footer (Loophole layout) ---------- */
+/* ---------- standalone footer (Loophalt layout) ---------- */
 .lh-root .lh-footer { border-top: 1px solid var(--line); background: var(--bg2); margin-top: 72px; }
 .lh-root .lh-footer-in { display: flex; justify-content: space-between; gap: 40px; padding-top: 40px; padding-bottom: 28px; flex-wrap: wrap; }
 .lh-root .lh-footer-brand { max-width: 420px; }
