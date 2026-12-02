@@ -204,6 +204,7 @@ const CATEGORIES: CheckCategory[] = [
       { icon: "💉", title: "SQL Injection", desc: "Typed input slips into database commands — the classic way entire customer lists get stolen. Covers JavaScript, Python, Go and PHP.", pill: "high", pillLabel: "HIGH", code: "SQLI001–004" },
       { icon: "🍃", title: "NoSQL Injection", desc: "The same trick aimed at MongoDB-style databases — login forms are the favourite target.", pill: "high", pillLabel: "HIGH", code: "NOSQL001" },
       { icon: "📇", title: "LDAP Injection", desc: "Company directory lookups built from typed input can be twisted to bypass logins.", pill: "high", pillLabel: "HIGH", code: "LDAP001" },
+      { icon: "🎯", title: "XPath Injection", desc: "XML searches built from typed input — attackers can pull out data the query was never meant to return.", pill: "high", pillLabel: "HIGH", code: "XPATH001", isNew: true },
     ],
   },
   {
@@ -215,6 +216,7 @@ const CATEGORIES: CheckCategory[] = [
       { icon: "🖥️", title: "Cross-Site Scripting (XSS)", desc: "Comments and reviews shown without cleaning, so attackers can hide scripts in them. Four patterns covered.", pill: "high", pillLabel: "HIGH", code: "XSS001–004" },
       { icon: "⌨️", title: "Command Injection", desc: "Visitor input turned into server commands — the attacker ends up driving your machine.", pill: "crit", pillLabel: "CRITICAL", code: "CMD001–004" },
       { icon: "🧨", title: "Code Injection (eval)", desc: "eval() and friends running text as code — if any of that text comes from a visitor, game over.", pill: "crit", pillLabel: "CRITICAL", code: "EVAL001–002" },
+      { icon: "📥", title: "Dynamic Import (Python)", desc: "A module name built from visitor input gets imported and run — any installed module becomes the attacker's code.", pill: "crit", pillLabel: "CRITICAL", code: "EVAL006", isNew: true },
       { icon: "📡", title: "Server-Side Request Forgery", desc: "Your server tricked into calling internal addresses it should never reveal or reach.", pill: "high", pillLabel: "HIGH", code: "SSRF001" },
       { icon: "🧬", title: "Prototype Pollution", desc: "A JavaScript flaw where attackers quietly rewrite how your whole app behaves.", pill: "high", pillLabel: "HIGH", code: "PROTO001" },
       { icon: "📄", title: "XML External Entity (XXE)", desc: "Uploaded XML files that make your server hand over its own private files.", pill: "high", pillLabel: "HIGH", code: "XXE001" },
@@ -269,6 +271,7 @@ const CATEGORIES: CheckCategory[] = [
       { icon: "🔏", title: "SHA-1 Password Storage", desc: "SHA-1 is retired for passwords for a reason — nearly as fast to crack as MD5.", pill: "high", pillLabel: "HIGH", code: "CRY002" },
       { icon: "📻", title: "Ancient Ciphers (DES / RC4)", desc: "Encryption methods from another era, broken by modern computers.", pill: "med", pillLabel: "MEDIUM", code: "CRY003" },
       { icon: "🔁", title: "Hardcoded IV / ECB Mode", desc: "Encryption done with a fixed starting value, or ECB mode that leaks patterns in your data.", pill: "med", pillLabel: "MEDIUM", code: "CRY004–005" },
+      { icon: "🐢", title: "SHA-256 / SHA-512 for Passwords", desc: "Fast hashes are built for speed — exactly what makes passwords crackable. Passwords need a slow hash like bcrypt or Argon2.", pill: "high", pillLabel: "HIGH", code: "CRY006", isNew: true },
       { icon: "🔌", title: "Secure Connection Check Switched Off", desc: "TLS verification disabled — your app will happily talk to a fake server.", pill: "high", pillLabel: "HIGH", code: "TLS001" },
       { icon: "📶", title: "Outdated TLS Versions", desc: "Old connection protocols (TLS 1.0/1.1) that browsers and attackers both left behind.", pill: "med", pillLabel: "MEDIUM", code: "TLS002" },
       { icon: "🎰", title: "Predictable Random Values", desc: "\"Random\" codes and tokens an attacker can guess — session IDs, reset links, OTPs.", pill: "med", pillLabel: "MEDIUM", code: "RAND001–003" },

@@ -50,7 +50,7 @@ export default function LoophaltLayout({ children }: { children: React.ReactNode
             </span>
             <p>
               Free, open-source code security scanner. One Python file, zero
-              dependencies — 99 checks with taint tracking, priority scores
+              dependencies — 102 checks with taint tracking, priority scores
               and a fix for every finding.
             </p>
           </div>
