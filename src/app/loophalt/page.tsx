@@ -5,7 +5,7 @@ import "./loophalt.css";
 export const metadata: Metadata = {
   title: { absolute: "Loophalt — Free Code Security Scanner" },
   description:
-    "Free zero-dependency security scanner — 99 checks for secrets, injection, XSS and weak crypto in JavaScript, Python, Go, PHP, Ruby and C#, plus Terraform, Kubernetes and Dockerfiles, and a live Server Guard.",
+    "Free zero-dependency security scanner — 102 checks for secrets, injection, XSS and weak crypto in JavaScript, Python, Go, PHP, Ruby and C#, plus Terraform, Kubernetes and Dockerfiles, and a live Server Guard.",
   keywords: [
     "loophalt",
     "security scanner",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "Loophalt — Free Code Security Scanner" }],
     title: "Loophalt — Free Code Security Scanner",
     description:
-      "One Python file, zero dependencies: 99 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
+      "One Python file, zero dependencies: 102 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
     url: "https://frinjo.me/loophalt",
     type: "website",
   },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Loophalt — Free Code Security Scanner",
     description:
-      "One Python file, zero dependencies: 99 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
+      "One Python file, zero dependencies: 102 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
     images: ["/og-default.jpg"],
   },
 };
@@ -50,7 +50,7 @@ const appJsonLd = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   author: { "@type": "Organization", name: "WebStore Pro", url: "https://frinjo.me" },
   description:
-    "Zero-dependency static security scanner in a single Python file. 99 checks for secrets, injection, XSS and more across JavaScript/TypeScript, Python, Go, PHP, Ruby and C#, plus Terraform, Kubernetes and Dockerfile checks — with taint tracking, priority scores that rank what to fix first, a fix for every finding, SARIF output and a GitHub Action. Includes Loophalt Server Guard for live server protection.",
+    "Zero-dependency static security scanner in a single Python file. 102 checks for secrets, injection, XSS and more across JavaScript/TypeScript, Python, Go, PHP, Ruby and C#, plus Terraform, Kubernetes and Dockerfile checks — with taint tracking, priority scores that rank what to fix first, a fix for every finding, SARIF output and a GitHub Action. Includes Loophalt Server Guard for live server protection.",
 };
 
 const breadcrumbJsonLd = {
@@ -111,6 +111,7 @@ const CHECK_NAMES = [
   "JWT002 — JWT none algorithm / weak secret",
   "TLS002 — Weak/outdated TLS version",
   "CRY005 — ECB mode or zero/static IV",
+  "CRY006 — SHA-256/SHA-512 used for passwords",
   "LOG001 — Sensitive data written to logs",
   "LDAP001 — LDAP injection",
   "HDR001 — Missing security headers",
@@ -123,6 +124,7 @@ const CHECK_NAMES = [
   "CMP001 — Secret compared without constant-time check",
   "REDIR002 — DOM open redirect (client-side)",
   "XXE002 — XML entity expansion via libxmljs",
+  "XPATH001 — XPath expression built from user input",
   "XSS005 — Dynamic HTML via insertAdjacentHTML / v-html",
   "DESER002 — Unsafe deserialization (jsonpickle / v8.deserialize)",
   "SEC006 — Credential in a known provider token format (GitHub/Stripe/Slack/database URI)",
@@ -131,6 +133,7 @@ const CHECK_NAMES = [
   "PATH003 — Predictable temp file name (Python mktemp)",
   "EVAL003 — PHP extract()/parse_str() on request data",
   "EVAL004 — Code injection via eval (Ruby)",
+  "EVAL006 — Dynamic import of a user-controlled module name (Python)",
   "DISP001 — Ruby dynamic dispatch on user-controlled names",
   "REDOS002 — ReDoS / regex built from user input",
   "RAND005 — Ruby rand for tokens/secrets",
@@ -168,8 +171,8 @@ const CHECK_NAMES = [
 const checksJsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Loophalt — All 99 Security Checks",
-  numberOfItems: 99,
+  name: "Loophalt — All 102 Security Checks",
+  numberOfItems: 102,
   itemListElement: CHECK_NAMES.map((name, i) => ({
     "@type": "ListItem",
     position: i + 1,
@@ -289,7 +292,7 @@ const CATEGORIES: CheckCategory[] = [
 const FAQS: [string, string][] = [
   [
     "What is Loophalt?",
-    "Loophalt is a free, open-source static security scanner that ships as a single Python file with zero dependencies. It scans JavaScript/TypeScript, Python, Go, PHP, Ruby and C# codebases — plus Terraform, Kubernetes manifests and Dockerfiles — with 99 checks: hardcoded secrets, SQL injection, XSS, command injection, weak crypto and more. It uses taint tracking, gives every finding a priority score (P1–P4) so you fix the worst holes first, and explains why each finding matters and how to fix it.",
+    "Loophalt is a free, open-source static security scanner that ships as a single Python file with zero dependencies. It scans JavaScript/TypeScript, Python, Go, PHP, Ruby and C# codebases — plus Terraform, Kubernetes manifests and Dockerfiles — with 102 checks: hardcoded secrets, SQL injection, XSS, command injection, weak crypto and more. It uses taint tracking, gives every finding a priority score (P1–P4) so you fix the worst holes first, and explains why each finding matters and how to fix it.",
   ],
   [
     "What are priority scores?",
@@ -421,7 +424,7 @@ export default function LoophaltPage() {
       <div className="wrap">
         <div className="stats">
           <div className="stat">
-            <div className="n">99</div>
+            <div className="n">102</div>
             <div className="l">security checks</div>
           </div>
           <div className="stat">
@@ -487,20 +490,20 @@ export default function LoophaltPage() {
           </div>
         </section>
 
-        {/* THE 99 CHECKS */}
+        {/* THE 102 CHECKS */}
         <section id="checks">
           <div className="sec-head">
             <span className="sec-num">Fig. 02</span>
-            <h2>99 security tools. Zero jargon.</h2>
+            <h2>102 security tools. Zero jargon.</h2>
           </div>
           <p className="lead">
             Every check Loophalt runs, explained the way you&apos;d explain it to a friend. Big plain name
             first — the technical code stays small, for those who want it.{" "}
-            <strong>All 99 run together in every scan</strong>; nothing to select or configure.
+            <strong>All 102 run together in every scan</strong>; nothing to select or configure.
           </p>
           <ChecksGrid categories={CATEGORIES} />
           <div className="strip">
-            Every scan runs <b>all 99 tools together</b> — point Loophalt at your project, get one report
+            Every scan runs <b>all 102 tools together</b> — point Loophalt at your project, get one report
             with a plain-English why and a concrete fix for every finding.
           </div>
         </section>
@@ -561,7 +564,7 @@ export default function LoophaltPage() {
               Every incident is stored in SQLite, and a local dashboard shows top attackers, active bans
               and recent incidents. The fake SSH server, fake WordPress and phpMyAdmin logins and fake{" "}
               <span className="mono">.env</span> catch probers red-handed — any touch of a decoy is a HIGH
-              incident. And because it&apos;s Loophalt, Server Guard runs the same 99 code checks against
+              incident. And because it&apos;s Loophalt, Server Guard runs the same 102 code checks against
               the server&apos;s code on a schedule: new critical or high findings raise the same alarm and
               the same alerts.
             </p>
