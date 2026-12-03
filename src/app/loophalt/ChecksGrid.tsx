@@ -23,7 +23,7 @@ export interface CheckCategory {
 }
 
 const CHIP_LABELS: Record<string, string> = {
-  all: "All 109 tools",
+  all: "All 111 tools",
   new: "🆕 22 New Tools",
   keys: "🔑 Passwords & Keys",
   db: "🗄️ Database",
