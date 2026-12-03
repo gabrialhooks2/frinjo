@@ -822,6 +822,11 @@ export default function LoophaltPage() {
             fixtures — the codebase is a single readable file, so your first contribution is an afternoon,
             not a week.
           </p>
+          <p>
+            Also from the loophalt org:{" "}
+            <a href="https://github.com/loophalt/mergegate">MergeGate</a> — free, open-source PR
+            triage (AI-slop scoring and duplicate-PR detection) for maintainers.
+          </p>
           <div className="cta" style={{ justifyContent: "flex-start", marginTop: 4 }}>
             <a className="btn primary" href={GITHUB}>
               Star it on GitHub
