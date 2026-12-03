@@ -26,12 +26,12 @@ export default function LoophaltTermsPage() {
       <h2>1. The software is MIT-licensed open source</h2>
       <p>
         Loophalt is free, open-source software released under the{" "}
-        <a href="https://github.com/rootsiemen/loophalt/blob/main/LICENSE">
+        <a href="https://github.com/loophalt/loophalt/blob/main/LICENSE">
           MIT License
         </a>
         . You may use, copy, modify and distribute it under the conditions of
         that license. The full source code is public on{" "}
-        <a href="https://github.com/rootsiemen/loophalt">GitHub</a>.
+        <a href="https://github.com/loophalt/loophalt">GitHub</a>.
       </p>
 
       <h2>2. Provided &ldquo;as is&rdquo; — no warranties</h2>
@@ -82,7 +82,7 @@ export default function LoophaltTermsPage() {
         Questions about these terms:{" "}
         <a href="mailto:neilsonsmarry@gmail.com">neilsonsmarry@gmail.com</a>.
         Security issues in Loophalt itself are best reported through{" "}
-        <a href="https://github.com/rootsiemen/loophalt/security">
+        <a href="https://github.com/loophalt/loophalt/security">
           GitHub&apos;s security reporting
         </a>
         .

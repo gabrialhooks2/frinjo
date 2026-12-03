@@ -705,7 +705,7 @@ export default function SeoPage() {
               <p className="text-sm text-stone-600 leading-relaxed mt-2 mb-5">
                 A zero-dependency security scanner (99 rules, taint tracking) for JavaScript, Python, Go, PHP and Ruby — also on the GitHub Marketplace as an Action.
               </p>
-              <a href="https://github.com/rootsiemen/loophalt" target="_blank" rel="noopener noreferrer" className={btnOutline}>
+              <a href="https://github.com/loophalt/loophalt" target="_blank" rel="noopener noreferrer" className={btnOutline}>
                 View on GitHub <Icon name="arrow" className="w-5 h-5" />
               </a>
             </div>

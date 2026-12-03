@@ -1,7 +1,7 @@
 import Link from "next/link";
 import "./loophalt.css";
 
-const GITHUB = "https://github.com/rootsiemen/loophalt";
+const GITHUB = "https://github.com/loophalt/loophalt";
 const MARKETPLACE = "https://github.com/marketplace/actions/loophole-security-scan";
 
 /**
@@ -17,7 +17,7 @@ export default function LoophaltLayout({ children }: { children: React.ReactNode
           <Link className="brand" href="/loophalt">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="https://raw.githubusercontent.com/rootsiemen/loophalt/main/assets/logo.png"
+              src="https://raw.githubusercontent.com/loophalt/loophalt/main/assets/logo.png"
               alt="Loophalt logo"
             />
             Loophalt <span className="ver">v1.4.0</span>
@@ -43,7 +43,7 @@ export default function LoophaltLayout({ children }: { children: React.ReactNode
             <span className="brand">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://raw.githubusercontent.com/rootsiemen/loophalt/main/assets/logo.png"
+                src="https://raw.githubusercontent.com/loophalt/loophalt/main/assets/logo.png"
                 alt="Loophalt logo"
               />
               Loophalt
