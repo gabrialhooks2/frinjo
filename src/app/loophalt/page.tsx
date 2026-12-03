@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
 };
 
-const GITHUB = "https://github.com/rootsiemen/loophalt";
+const GITHUB = "https://github.com/loophalt/loophalt";
 
 const appJsonLd = {
   "@context": "https://schema.org",
@@ -331,7 +331,7 @@ const FAQS: [string, string][] = [
   ],
   [
     "How do I run Loophalt in CI?",
-    "Use the official GitHub Action, rootsiemen/loophalt@v1: it scans on every push and pull request and uploads SARIF results to your repository's Security tab. From the CLI, Loophalt exits with code 1 on critical/high findings, so any pipeline can fail the build exactly when it should.",
+    "Use the official GitHub Action, loophalt/loophalt@v1: it scans on every push and pull request and uploads SARIF results to your repository's Security tab. From the CLI, Loophalt exits with code 1 on critical/high findings, so any pipeline can fail the build exactly when it should.",
   ],
   [
     "What is Loophalt Server Guard?",
@@ -670,7 +670,7 @@ export default function LoophaltPage() {
               <pre>
                 <span className="c"># clone — that&apos;s the entire install</span>
                 {"\n"}
-                git clone https://github.com/rootsiemen/loophalt{"\n"}
+                git clone https://github.com/loophalt/loophalt{"\n"}
                 <span className="k">cd</span> loophalt{"\n\n"}
                 <span className="c"># scan a project</span>
                 {"\n"}
@@ -749,7 +749,7 @@ export default function LoophaltPage() {
                 {"      - "}
                 <span className="k">uses:</span> actions/checkout@v4{"\n"}
                 {"      - "}
-                <span className="k">uses:</span> <span className="f">rootsiemen/loophalt@v1</span>
+                <span className="k">uses:</span> <span className="f">loophalt/loophalt@v1</span>
               </pre>
             </div>
             <div>
@@ -818,7 +818,7 @@ export default function LoophaltPage() {
             <a className="btn primary" href={GITHUB}>
               Star it on GitHub
             </a>
-            <a className="btn" href="https://github.com/rootsiemen/loophalt/releases/tag/v1.4.0">
+            <a className="btn" href="https://github.com/loophalt/loophalt/releases/tag/v1.4.0">
               v1.4.0 release notes
             </a>
           </div>
