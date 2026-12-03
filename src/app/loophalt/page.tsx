@@ -372,6 +372,14 @@ export default function LoophaltPage() {
       {/* HERO */}
       <header className="hero">
         <div className="wrap hero-in">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/loophalt-logo.png"
+            alt="Loophalt logo"
+            width={64}
+            height={64}
+            style={{ display: "block", borderRadius: 14, marginBottom: 18 }}
+          />
           <div className="eyebrow">{"// SAST · SECRETS · ZERO DEPENDENCIES"}</div>
           <h1>
             Find the security holes in your code — <span className="grad">before someone else does.</span>
