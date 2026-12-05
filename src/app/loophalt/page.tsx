@@ -5,7 +5,7 @@ import "./loophalt.css";
 export const metadata: Metadata = {
   title: { absolute: "Loophalt — Free Code Security Scanner" },
   description:
-    "Free zero-dependency security scanner — 112 checks for secrets, injection, XSS and weak crypto in JavaScript, Python, Go, PHP, Ruby, C# and Rust, plus Terraform, Kubernetes and Dockerfiles, and a live Server Guard.",
+    "Free zero-dependency security scanner — 117 checks for secrets, injection, XSS and weak crypto in JavaScript, Python, Go, PHP, Ruby, C# and Rust, plus Terraform, Kubernetes and Dockerfiles, and a live Server Guard.",
   keywords: [
     "loophalt",
     "security scanner",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "Loophalt — Free Code Security Scanner" }],
     title: "Loophalt — Free Code Security Scanner",
     description:
-      "One Python file, zero dependencies: 112 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
+      "One Python file, zero dependencies: 117 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
     url: "https://frinjo.me/loophalt",
     type: "website",
   },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Loophalt — Free Code Security Scanner",
     description:
-      "One Python file, zero dependencies: 112 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
+      "One Python file, zero dependencies: 117 security checks with taint tracking, priority scores and a fix for every finding — plus Server Guard, live protection for running servers.",
     images: ["/og-default.jpg"],
   },
 };
@@ -50,7 +50,7 @@ const appJsonLd = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   author: { "@type": "Organization", name: "WebStore Pro", url: "https://frinjo.me" },
   description:
-    "Zero-dependency static security scanner in a single Python file. 112 checks for secrets, injection, XSS and more across JavaScript/TypeScript, Python, Go, PHP, Ruby, C# and Rust, plus Terraform, Kubernetes and Dockerfile checks — with taint tracking, priority scores that rank what to fix first, a fix for every finding, SARIF output and a GitHub Action. Includes Loophalt Server Guard for live server protection.",
+    "Zero-dependency static security scanner in a single Python file. 117 checks for secrets, injection, XSS and more across JavaScript/TypeScript, Python, Go, PHP, Ruby, C# and Rust, plus Terraform, Kubernetes and Dockerfile checks — with taint tracking, priority scores that rank what to fix first, a fix for every finding, SARIF output and a GitHub Action. Includes Loophalt Server Guard for live server protection.",
 };
 
 const breadcrumbJsonLd = {
@@ -176,13 +176,18 @@ const CHECK_NAMES = [
   "KUB002 — Kubernetes: allowPrivilegeEscalation enabled",
   "KUB003 — Kubernetes: pod shares a host namespace",
   "KUB004 — Kubernetes: container image unpinned or :latest",
+  "CRLF002 — PHP mail() header injection",
+  "CRY007 — Weak bcrypt/argon2 cost factor",
+  "EVAL008 — Dynamic require()/import() of a user-controlled module (JS)",
+  "EVAL009 — PHP create_function() with user-controlled code",
+  "SEC007 — Credential in a URL query string",
 ];
 
 const checksJsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Loophalt — All 112 Security Checks",
-  numberOfItems: 112,
+  name: "Loophalt — All 117 Security Checks",
+  numberOfItems: 117,
   itemListElement: CHECK_NAMES.map((name, i) => ({
     "@type": "ListItem",
     position: i + 1,
@@ -203,6 +208,7 @@ const CATEGORIES: CheckCategory[] = [
       { icon: "☁️", title: "Cloud Keys Exposed", desc: "Amazon/AWS access keys hardcoded — someone could run up cloud bills in your name.", pill: "high", pillLabel: "HIGH", code: "SEC004" },
       { icon: "🎲", title: "Secret-Looking Strings", desc: "Random-looking strings that behave exactly like passwords, even if nobody labelled them.", pill: "med", pillLabel: "MEDIUM", code: "SEC005" },
       { icon: "📜", title: "Secrets Printed in Logs", desc: "Passwords or tokens written into log files, where they quietly stay forever.", pill: "med", pillLabel: "MEDIUM", code: "LOG001" },
+      { icon: "🔗", title: "Passwords Inside Web Addresses", desc: "API keys or passwords placed inside a URL's query string — they get saved in browser history, server logs and analytics, where anyone can find them later.", pill: "med", pillLabel: "MEDIUM", code: "SEC007", isNew: true },
     ],
   },
   {
@@ -233,6 +239,8 @@ const CATEGORIES: CheckCategory[] = [
       { icon: "🧨", title: "Code Injection (eval)", desc: "eval() and friends running text as code — if any of that text comes from a visitor, game over.", pill: "crit", pillLabel: "CRITICAL", code: "EVAL001–002" },
       { icon: "📥", title: "Dynamic Import (Python)", desc: "A module name built from visitor input gets imported and run — any installed module becomes the attacker's code.", pill: "crit", pillLabel: "CRITICAL", code: "EVAL006", isNew: true },
       { icon: "🧨", title: "Node vm Code Execution", desc: "Visitor input handed to Node's vm module (runInContext, Script, compileFunction) runs as code inside your server process — the sandbox that was never a sandbox.", pill: "high", pillLabel: "HIGH", code: "EVAL005", isNew: true },
+      { icon: "📦", title: "Loading Code Chosen by the Visitor", desc: "A JavaScript require() or import() whose file name comes from the visitor — they get to pick which code your server loads and runs.", pill: "crit", pillLabel: "CRITICAL", code: "EVAL008", isNew: true },
+      { icon: "🧪", title: "PHP create_function() Code Execution", desc: "PHP's create_function() builds a function out of plain text — if any of that text comes from a visitor, they are writing code that runs on your server.", pill: "crit", pillLabel: "CRITICAL", code: "EVAL009", isNew: true },
       { icon: "📡", title: "Server-Side Request Forgery", desc: "Your server tricked into calling internal addresses it should never reveal or reach.", pill: "high", pillLabel: "HIGH", code: "SSRF001" },
       { icon: "🧬", title: "Prototype Pollution", desc: "A JavaScript flaw where attackers quietly rewrite how your whole app behaves.", pill: "high", pillLabel: "HIGH", code: "PROTO001" },
       { icon: "📄", title: "XML External Entity (XXE)", desc: "Uploaded XML files that make your server hand over its own private files.", pill: "high", pillLabel: "HIGH", code: "XXE001" },
@@ -241,6 +249,7 @@ const CATEGORIES: CheckCategory[] = [
       { icon: "⏱️", title: "Go HTTP Server With No Timeouts", desc: "A Go server started with ListenAndServe and no read/write timeouts — a slow client can hold a connection open forever (Slowloris). Servers with timeouts set stay silent.", pill: "med", pillLabel: "MEDIUM", code: "TMO001", isNew: true },
       { icon: "🧩", title: "Server-Side Template Injection", desc: "User input used as the template itself — Jinja2, EJS, Pug, Go templates or Twig — lets an attacker run code on your server.", pill: "high", pillLabel: "HIGH", code: "SSTI001", isNew: true },
       { icon: "🧾", title: "Header Injection (Response Splitting)", desc: "User-influenced values written into response headers can smuggle extra headers — or a whole fake response — into the reply.", pill: "med", pillLabel: "MEDIUM", code: "CRLF001", isNew: true },
+      { icon: "✉️", title: "Email Header Injection (PHP)", desc: "Typed input slipped into PHP mail() headers — attackers can add their own recipients and turn your contact form into a spam cannon.", pill: "high", pillLabel: "HIGH", code: "CRLF002", isNew: true },
       { icon: "🗜️", title: "XML Entity Expansion (libxmljs)", desc: "libxmljs parsers with entity expansion switched on can be fed documents that blow up memory or reach local files.", pill: "high", pillLabel: "HIGH", code: "XXE002", isNew: true },
       { icon: "🖼️", title: "Unsafe HTML Sinks", desc: "insertAdjacentHTML, Vue v-html and Angular bypassSecurityTrust* render raw HTML — the same hole as innerHTML, in framework clothing.", pill: "high", pillLabel: "HIGH", code: "XSS005", isNew: true },
     ],
@@ -291,6 +300,7 @@ const CATEGORIES: CheckCategory[] = [
       { icon: "📻", title: "Ancient Ciphers (DES / RC4)", desc: "Encryption methods from another era, broken by modern computers.", pill: "med", pillLabel: "MEDIUM", code: "CRY003" },
       { icon: "🔁", title: "Hardcoded IV / ECB Mode", desc: "Encryption done with a fixed starting value, or ECB mode that leaks patterns in your data.", pill: "med", pillLabel: "MEDIUM", code: "CRY004–005" },
       { icon: "🐢", title: "SHA-256 / SHA-512 for Passwords", desc: "Fast hashes are built for speed — exactly what makes passwords crackable. Passwords need a slow hash like bcrypt or Argon2.", pill: "high", pillLabel: "HIGH", code: "CRY006", isNew: true },
+      { icon: "🐌", title: "Password Hashing Set Too Weak", desc: "bcrypt or argon2 with the cost factor turned down low — a stolen password file can then be cracked far faster than it should be.", pill: "high", pillLabel: "HIGH", code: "CRY007", isNew: true },
       { icon: "🔌", title: "Secure Connection Check Switched Off", desc: "TLS verification disabled — your app will happily talk to a fake server.", pill: "high", pillLabel: "HIGH", code: "TLS001" },
       { icon: "📶", title: "Outdated TLS Versions", desc: "Old connection protocols (TLS 1.0/1.1) that browsers and attackers both left behind.", pill: "med", pillLabel: "MEDIUM", code: "TLS002" },
       { icon: "🎰", title: "Predictable Random Values", desc: "\"Random\" codes and tokens an attacker can guess — session IDs, reset links, OTPs.", pill: "med", pillLabel: "MEDIUM", code: "RAND001–003" },
@@ -315,7 +325,7 @@ const CATEGORIES: CheckCategory[] = [
 const FAQS: [string, string][] = [
   [
     "What is Loophalt?",
-    "Loophalt is a free, open-source static security scanner that ships as a single Python file with zero dependencies. It scans JavaScript/TypeScript, Python, Go, PHP, Ruby, C# and Rust codebases — plus Terraform, Kubernetes manifests and Dockerfiles — with 112 checks: hardcoded secrets, SQL injection, XSS, command injection, weak crypto and more. It uses taint tracking, gives every finding a priority score (P1–P4) so you fix the worst holes first, and explains why each finding matters and how to fix it.",
+    "Loophalt is a free, open-source static security scanner that ships as a single Python file with zero dependencies. It scans JavaScript/TypeScript, Python, Go, PHP, Ruby, C# and Rust codebases — plus Terraform, Kubernetes manifests and Dockerfiles — with 117 checks: hardcoded secrets, SQL injection, XSS, command injection, weak crypto and more. It uses taint tracking, gives every finding a priority score (P1–P4) so you fix the worst holes first, and explains why each finding matters and how to fix it.",
   ],
   [
     "What are priority scores?",
@@ -455,7 +465,7 @@ export default function LoophaltPage() {
       <div className="wrap">
         <div className="stats">
           <div className="stat">
-            <div className="n">112</div>
+            <div className="n">117</div>
             <div className="l">security checks</div>
           </div>
           <div className="stat">
@@ -521,20 +531,20 @@ export default function LoophaltPage() {
           </div>
         </section>
 
-        {/* THE 112 CHECKS */}
+        {/* THE 117 CHECKS */}
         <section id="checks">
           <div className="sec-head">
             <span className="sec-num">Fig. 02</span>
-            <h2>112 security tools. Zero jargon.</h2>
+            <h2>117 security tools. Zero jargon.</h2>
           </div>
           <p className="lead">
             Every check Loophalt runs, explained the way you&apos;d explain it to a friend. Big plain name
             first — the technical code stays small, for those who want it.{" "}
-            <strong>All 112 run together in every scan</strong>; nothing to select or configure.
+            <strong>All 117 run together in every scan</strong>; nothing to select or configure.
           </p>
           <ChecksGrid categories={CATEGORIES} />
           <div className="strip">
-            Every scan runs <b>all 112 tools together</b> — point Loophalt at your project, get one report
+            Every scan runs <b>all 117 tools together</b> — point Loophalt at your project, get one report
             with a plain-English why and a concrete fix for every finding.
           </div>
         </section>
@@ -595,7 +605,7 @@ export default function LoophaltPage() {
               Every incident is stored in SQLite, and a local dashboard shows top attackers, active bans
               and recent incidents. The fake SSH server, fake WordPress and phpMyAdmin logins and fake{" "}
               <span className="mono">.env</span> catch probers red-handed — any touch of a decoy is a HIGH
-              incident. And because it&apos;s Loophalt, Server Guard runs the same 112 code checks against
+              incident. And because it&apos;s Loophalt, Server Guard runs the same 117 code checks against
               the server&apos;s code on a schedule: new critical or high findings raise the same alarm and
               the same alerts.
             </p>
