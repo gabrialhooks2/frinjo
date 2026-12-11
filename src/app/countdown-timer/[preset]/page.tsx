@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SectionHead, Icon, btnPrimary } from "@/components/ui";
 import CountdownTimer from "../CountdownTimer";
 import { TIMER_PRESETS, presetBySlug } from "../presets";
+import { PRESET_GUIDES } from "../preset-guides";
 
 export function generateStaticParams() {
   return TIMER_PRESETS.map((p) => ({ preset: p.slug }));
@@ -61,6 +62,8 @@ export default async function PresetTimerPage({ params }: { params: Promise<{ pr
   };
 
   const others = TIMER_PRESETS.filter((x) => x.slug !== p.slug);
+  const guide = PRESET_GUIDES[p.slug];
+  const seconds = p.minutes * 60;
 
   const FAQS: [string, string][] = [
     [
@@ -113,6 +116,33 @@ export default async function PresetTimerPage({ params }: { params: Promise<{ pr
       </section>
 
       <CountdownTimer initialMinutes={p.minutes} />
+
+      {guide && (
+        <section className="py-16 sm:py-20 bg-stone-50 border-t border-stone-100">
+          <div className="max-w-3xl mx-auto px-4">
+            <SectionHead eyebrow="Uses" title={`What a ${p.minutes}-minute timer is best for`} />
+            <div className="space-y-5 text-stone-600 leading-relaxed text-left">
+              <p>
+                {p.minutes} minute{p.minutes === 1 ? "" : "s"} is {seconds.toLocaleString()} seconds
+                {p.minutes < 60
+                  ? ` — ${p.minutes === 30 ? "exactly half an hour" : p.minutes === 15 ? "exactly a quarter of an hour" : `about ${Math.round((p.minutes / 60) * 100)}% of an hour`}`
+                  : " — one full hour"}
+                . {p.use} Here are the jobs this exact length suits best:
+              </p>
+              <ul className="list-disc pl-6 space-y-3">
+                {guide.bestFor.map((item) => (
+                  <li key={item.slice(0, 40)}>{item}</li>
+                ))}
+              </ul>
+              <h3 className="font-display text-2xl font-bold text-stone-900 pt-4">{guide.routineTitle}</h3>
+              <p>{guide.routine}</p>
+              <p>
+                <strong className="text-stone-900">Tip:</strong> {guide.tip}
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="py-16 sm:py-20 bg-white border-t border-stone-100">
         <div className="max-w-3xl mx-auto px-4">

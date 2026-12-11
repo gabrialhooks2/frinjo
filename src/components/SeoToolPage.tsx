@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SectionHead, Icon, btnPrimary, btnOutline } from "@/components/ui";
 import SeoToolRunner, { type SeoToolMode } from "@/components/SeoToolRunner";
 import type { SeoToolId } from "@/lib/seo-tools";
+import { SEO_TOOL_GUIDES } from "@/lib/seo-tool-guides";
 
 export interface SeoToolPageConfig {
   slug: string;
@@ -41,10 +42,12 @@ export default function SeoToolPage({ cfg, initialUrl = "" }: { cfg: SeoToolPage
       { "@type": "ListItem", position: 3, name: cfg.name, item: url },
     ],
   };
+  const guide = SEO_TOOL_GUIDES[cfg.slug];
+  const allFaqs: [string, string][] = guide ? [...cfg.faqs, ...guide.extraFaqs] : cfg.faqs;
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: cfg.faqs.map(([q, a]) => ({
+    mainEntity: allFaqs.map(([q, a]) => ({
       "@type": "Question",
       name: q,
       acceptedAnswer: { "@type": "Answer", text: a },
@@ -94,6 +97,36 @@ export default function SeoToolPage({ cfg, initialUrl = "" }: { cfg: SeoToolPage
         </div>
       </section>
 
+      {/* GUIDE — long-form, tool-specific help */}
+      {guide && (
+        <section className="py-16 sm:py-20 bg-stone-50 border-t border-stone-100">
+          <div className="max-w-3xl mx-auto px-4">
+            <SectionHead eyebrow="Guide" title={guide.heading} />
+            <div className="space-y-5 text-stone-600 leading-relaxed text-left">
+              {guide.intro.map((p) => (
+                <p key={p.slice(0, 40)}>{p}</p>
+              ))}
+              <h3 className="font-display text-2xl font-bold text-stone-900 pt-4">{guide.stepsTitle}</h3>
+              <ol className="list-decimal pl-6 space-y-3">
+                {guide.steps.map((s) => (
+                  <li key={s.slice(0, 40)}>{s}</li>
+                ))}
+              </ol>
+              <h3 className="font-display text-2xl font-bold text-stone-900 pt-4">{guide.exampleTitle}</h3>
+              {guide.example.map((p) => (
+                <p key={p.slice(0, 40)}>{p}</p>
+              ))}
+              <h3 className="font-display text-2xl font-bold text-stone-900 pt-4">{guide.pitfallsTitle}</h3>
+              <ul className="list-disc pl-6 space-y-3">
+                {guide.pitfalls.map((s) => (
+                  <li key={s.slice(0, 40)}>{s}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* CTA */}
       <section className="py-16 sm:py-20 bg-orange-50 dot-grid">
         <div className="max-w-4xl mx-auto px-4 text-center">
@@ -118,7 +151,7 @@ export default function SeoToolPage({ cfg, initialUrl = "" }: { cfg: SeoToolPage
         <div className="max-w-3xl mx-auto px-4">
           <SectionHead eyebrow="FAQ" title={`${cfg.name} questions, answered`} />
           <div className="space-y-3">
-            {cfg.faqs.map(([q, a]) => (
+            {allFaqs.map(([q, a]) => (
               <details key={q} className="rounded-2xl border border-stone-200 bg-stone-50/60 open:bg-white open:shadow-md transition group">
                 <summary className="cursor-pointer list-none flex items-center justify-between gap-4 px-6 py-5 font-bold text-stone-900 [&::-webkit-details-marker]:hidden">
                   {q}

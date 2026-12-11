@@ -109,6 +109,43 @@ export default async function RatePage({ params }: { params: Promise<{ rate: str
     ],
   ];
 
+  // --- Rate-specific context: every figure below is computed from THIS rate,
+  // so each of the 38 rate pages carries genuinely different analysis. ---
+  const minWageAnnual = 7.25 * 40 * 52; // US federal minimum wage, full-time
+  const vsMinWage = (b.annual / minWageAnnual).toFixed(1);
+  const rentRule = net.monthly * 0.3; // 30%-of-take-home housing guideline
+  const saveRule = net.monthly * 0.2; // 50/30/20 savings slice
+  const partTime20 = breakdown(r, 20, 52);
+  const partTime30 = breakdown(r, 30, 52);
+  const overtimeWeekly = r * 40 + r * 1.5 * 5; // 40 regular + 5 OT hours
+  const oneDollarRaise = 1 * 40 * 52;
+  const nextRound = Math.ceil((b.annual + 1) / 10000) * 10000;
+  const rateForNextRound = nextRound / (40 * 52);
+  const tier =
+    r < 18
+      ? {
+          label: "entry-level and service work",
+          jobs: "retail, food service, warehouse, hospitality and entry-level care roles",
+          note: `At ${money(b.annual)} a year gross, budgeting is tight in most US cities: the 30% housing guideline allows about ${money(rentRule)} a month in rent from take-home pay, which realistically means shared housing or a lower-cost area. The fastest lever at this level is hours — overtime at ${money(r * 1.5)} an hour, or a second part-time shift — because a $1-an-hour raise is worth ${money(oneDollarRaise)} a year.`,
+        }
+      : r < 30
+        ? {
+            label: "skilled hourly and early-career professional work",
+            jobs: "trades apprenticeships, healthcare support, logistics, customer operations and junior office roles",
+            note: `${money(b.annual)} a year gross puts a single earner around the edge of comfortable in mid-cost cities: roughly ${money(rentRule)} a month fits the 30% housing guideline, leaving room for the ${money(saveRule)}-a-month savings slice of a 50/30/20 budget if rent stays in check. This is also the band where benefits start to matter as much as the rate — health insurance and paid leave can be worth several dollars an hour on top.`,
+          }
+        : r < 55
+          ? {
+              label: "experienced trades and mid-level professional work",
+              jobs: "licensed trades, nursing, IT support and administration, sales and supervisory roles",
+              note: `At ${money(b.annual)} a year gross, this rate supports a middle-income budget in most areas: about ${money(rentRule)} a month for housing under the 30% guideline and ${money(saveRule)} a month toward savings under 50/30/20. The tax picture changes here too — the effective rate of roughly ${net.effectiveRate}% means each extra overtime hour at ${money(r * 1.5)} is taxed at your marginal bracket, so compare overtime against time off with net, not gross, numbers.`,
+            }
+          : {
+              label: "senior specialist and high-skill contract work",
+              jobs: "senior engineering, specialised healthcare, consulting and high-end contract roles",
+              note: `${money(b.annual)} a year gross is top-decile hourly territory. Housing at the 30% guideline would be ${money(rentRule)} a month — well above typical rents in most cities — so the binding questions become tax planning and benefits rather than cash flow. At an effective rate near ${net.effectiveRate}%, retirement contributions and HSA/FSA deductions are worth materially more per dollar than at lower rates.`,
+            };
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -170,6 +207,47 @@ export default async function RatePage({ params }: { params: Promise<{ rate: str
       </section>
 
       <HourlySalary initialRate={r} />
+
+      {/* RATE-SPECIFIC ANALYSIS — computed from this exact rate */}
+      <section className="py-16 sm:py-20 bg-stone-50 border-t border-stone-100">
+        <div className="max-w-3xl mx-auto px-4">
+          <SectionHead eyebrow="In real life" title={`What $${r} an hour actually means`} />
+          <div className="space-y-5 text-stone-600 leading-relaxed text-left">
+            <p>
+              ${r} an hour is typical of {tier.label} — {tier.jobs}. Full-time, it works out to{" "}
+              {money(b.annual)} a year gross, which is about {vsMinWage}× the US federal minimum wage
+              ($7.25 an hour, or {money(minWageAnnual)} a year full-time). After estimated federal tax
+              and FICA, take-home pay is roughly {money(net.monthly)} a month.
+            </p>
+            <p>{tier.note}</p>
+            <h3 className="font-display text-2xl font-bold text-stone-900 pt-4">
+              ${r} an hour under different schedules
+            </h3>
+            <p>
+              The headline {money(b.annual)} assumes 40 hours every week. At 30 hours a week the same
+              rate pays {money(partTime30.annual)} a year ({money(partTime30.monthly)} a month); at 20
+              hours — a common student or second-job schedule — it pays {money(partTime20.annual)} a
+              year. Going the other way, a week with 5 overtime hours at time-and-a-half ({money(r * 1.5)}{" "}
+              an hour) grosses {money(overtimeWeekly)} instead of {money(b.weekly)}, and sustained all
+              year that pace reaches {money(overtimeWeekly * 52)} before tax.
+            </p>
+            <h3 className="font-display text-2xl font-bold text-stone-900 pt-4">
+              What a raise from ${r} an hour is worth
+            </h3>
+            <p>
+              Every $1 an hour at full-time hours is {money(oneDollarRaise)} a year gross, so moving
+              from ${r} to ${r + 1} an hour takes annual pay from {money(b.annual)} to{" "}
+              {money(b.annual + oneDollarRaise)}. To cross the next round milestone of{" "}
+              {money(nextRound)} a year you would need about ${rateForNextRound.toFixed(2)} an hour at
+              40 hours a week — or the same ${r} rate with roughly{" "}
+              {Math.max(1, Math.round((nextRound - b.annual) / (r * 1.5 * 52)))} overtime hour
+              {Math.round((nextRound - b.annual) / (r * 1.5 * 52)) === 1 ? "" : "s"} a week at
+              time-and-a-half. When comparing a wage offer against a salary, compare these annual
+              gross figures, then adjust for paid leave and benefits, which hourly roles often lack.
+            </p>
+          </div>
+        </div>
+      </section>
 
       <section className="py-16 sm:py-20 bg-white border-t border-stone-100">
         <div className="max-w-3xl mx-auto px-4">

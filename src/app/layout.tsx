@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import SiteChrome from "@/components/SiteChrome";
+import CookieConsent from "@/components/CookieConsent";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -93,6 +94,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "(function(){try{var p=window.location.pathname;document.documentElement.lang=p.indexOf('/es')===0?'es':p.indexOf('/fr')===0?'fr':'en';}catch(e){}})();",
           }}
         />
+        {/* Google Consent Mode: default denied until the visitor accepts in
+            the cookie banner (choice stored in localStorage). Runs before
+            AdSense/GA so no ad or analytics cookies are set pre-consent. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}var __c='denied';try{if(window.localStorage.getItem('frinjo-cookie-consent')==='accepted')__c='granted';}catch(e){}gtag('consent','default',{ad_storage:__c,ad_user_data:__c,ad_personalization:__c,analytics_storage:__c,wait_for_update:500});",
+          }}
+        />
         <Script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9075805757065172"
@@ -112,6 +122,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <SiteChrome>{children}</SiteChrome>
+        <CookieConsent />
         {/* 100% privacy-first analytics */}
         <script async src="https://scripts.simpleanalyticscdn.com/latest.js" />
         {/* Zanderio AI chat widget loads via <ZanderioWidget /> in SiteChrome
