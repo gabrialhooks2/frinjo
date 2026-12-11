@@ -74,6 +74,14 @@ const FAQS: [string, string][] = [
     "Does this calculator compound the interest?",
     "No — it is simple interest, which is the correct basis for daily pricing: banks charge and pay per-day interest on the balance, and compounding enters only when unpaid interest is added to that balance (monthly rests on loans, quarterly credits on deposits). For growth over years with compounding, use the compound interest or FD calculator instead.",
   ],
+  [
+    "What does interest accrued daily mean?",
+    "Interest accrued daily is interest that builds up one day at a time on the balance you owe or hold, even though it may only be charged or paid later — monthly on a loan statement, quarterly on a savings account. Each day adds Principal × Rate ÷ 365 (with the rate as a decimal) to the accrued total, so a balance held for 30 days accrues thirty daily slices. Accrual is the earning or owing; the credit or debit date is just when it settles.",
+  ],
+  [
+    "What is daily accrual, and how is it different from monthly interest?",
+    "Daily accrual is the accounting habit of recognising interest every day rather than once a month. With daily accrual, a deposit made mid-month starts earning from that day and a loan repaid mid-month stops costing from that day; with a monthly convention, both would be priced as if they happened at month-end. That is why the exact dates of deposits and prepayments matter more than most people expect.",
+  ],
 ];
 
 const faqJsonLd = {
@@ -159,6 +167,40 @@ export default function DailyInterestCalculatorPage() {
                 Scale by your amount in lakhs and you can price any delay or deposit in your head.
               </p>
             </div>
+          </div>
+
+          <div className="mt-10 max-w-4xl mx-auto text-left rounded-3xl border border-orange-100 bg-orange-50 p-8">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-stone-900 mb-4">
+              How to calculate daily interest
+            </h2>
+            <p className="text-stone-600 leading-relaxed">
+              Use one formula for a single day, then multiply by the number of days the money is
+              held or owed:
+            </p>
+            <p className="mt-4 rounded-2xl bg-white border border-orange-100 px-5 py-4 font-bold text-stone-900 text-center">
+              Interest = Principal × Rate ÷ 365
+            </p>
+            <p className="mt-4 text-stone-600 leading-relaxed">
+              Here the rate is written as a decimal, so 5% becomes 0.05. Worked example: $10,000
+              at 5% a year accrues $10,000 × 0.05 ÷ 365 = <strong>$1.37 of interest per day</strong>.
+              Over 30 days that is $1.37 × 30 = <strong>$41.10</strong>, and over 90 days it is
+              $123.29 — before any compounding. If the balance changes part-way through, split the
+              period at that date and run the same formula on each balance for its own number of
+              days, then add the pieces together.
+            </p>
+            <p className="mt-4 text-stone-600 leading-relaxed">
+              Daily interest is simple interest: each day is priced on the current balance only.
+              When unpaid interest is added to the balance and starts earning interest itself, you
+              need our{" "}
+              <Link href="/compound-interest-calculator" className="font-semibold text-orange-700 hover:text-orange-800">
+                compound interest calculator
+              </Link>{" "}
+              instead. You can also compare this tool with the other finance calculators in our{" "}
+              <Link href="/tools" className="font-semibold text-orange-700 hover:text-orange-800">
+                free tools hub
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </section>

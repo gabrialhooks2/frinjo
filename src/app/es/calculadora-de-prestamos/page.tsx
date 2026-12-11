@@ -84,6 +84,14 @@ const FAQS: [string, string][] = [
     "¿Es gratis? ¿Se guardan mis datos?",
     "Sí, es gratis y sin registro. Todo se calcula en tu navegador: el monto y la tasa que introduces no salen de esta página ni quedan guardados.",
   ],
+  [
+    "¿Cómo calculo un préstamo a tasa fija?",
+    "Introduce el monto, la tasa fija anual y el plazo en meses en la calculadora de arriba: como la tasa no cambia durante todo el contrato, la cuota mensual tampoco cambia. Ejemplo: 15,000 a tasa fija del 10% anual a 24 meses da una cuota de 692.17 al mes, con 1,612.17 de intereses en total. Esa previsibilidad es la ventaja de la tasa fija: sabes desde el primer día cuánto pagarás cada mes y cuánto costará el préstamo completo.",
+  ],
+  [
+    "¿Qué conviene más, tasa fija o tasa variable?",
+    "La tasa fija conviene si necesitas certeza en tu presupuesto o si las tasas del mercado están subiendo: tu cuota queda protegida aunque el banco central suba su tasa. La variable puede empezar más baja, pero si las tasas suben, tu cuota sube con ellas — en el ejemplo de 15,000 a 24 meses, pasar del 10% al 13% elevaría la cuota de 692.17 a 713.13. Compara siempre el costo total en el peor escenario razonable, no solo la primera cuota.",
+  ],
 ];
 
 const faqJsonLd = {
@@ -170,6 +178,35 @@ export default function CalculadoraPrestamosPage() {
                 plazo. La calculadora lo maneja automáticamente cuando la tasa es cero.
               </p>
             </div>
+          </div>
+
+          <div className="mt-10 max-w-4xl mx-auto text-left rounded-3xl border border-orange-100 bg-orange-50 p-8">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-stone-900 mb-4">
+              Préstamo a tasa fija: la cuota que no se mueve
+            </h2>
+            <p className="text-stone-600 leading-relaxed">
+              En un préstamo a <strong>tasa fija</strong>, el porcentaje de interés se pacta al
+              firmar y no cambia durante todo el plazo, aunque las tasas del mercado suban o bajen.
+              Combinada con el sistema francés, la tasa fija produce una cuota mensual idéntica de
+              principio a fin: lo único que cambia mes a mes es la mezcla interna entre intereses y
+              capital. Por eso esta calculadora funciona tal cual para un préstamo a tasa fija —
+              introduces la tasa del contrato una sola vez y el resultado vale para todos los meses.
+            </p>
+            <p className="mt-4 text-stone-600 leading-relaxed">
+              Ejemplo completo: pides <strong>15,000 a tasa fija del 10% anual a 24 meses</strong>.
+              La cuota queda fijada en <strong>692.17 al mes</strong>, pagarás 1,612.17 de intereses
+              en total y el costo completo del préstamo será 16,612.17. Si ese mismo crédito fuera a
+              tasa variable y la tasa subiera al 13%, la cuota pasaría a 713.13 — unos 21 más cada
+              mes. La tasa fija suele empezar un poco más alta que la variable precisamente porque
+              el banco asume ese riesgo por ti; a cambio, tu presupuesto queda blindado.
+            </p>
+            <p className="mt-4 text-stone-600 leading-relaxed">
+              Antes de firmar un préstamo a tasa fija, revisa tres cosas en el contrato: que la
+              tasa fija cubra todo el plazo y no solo los primeros meses, si hay penalización por
+              pagar anticipadamente (amortizar antes ahorra intereses, pero algunos contratos lo
+              cobran) y qué comisiones se suman a la cuota. Con esos datos, vuelve a la calculadora
+              y compara el costo total entre ofertas.
+            </p>
           </div>
         </div>
       </section>

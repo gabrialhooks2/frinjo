@@ -179,6 +179,68 @@ export default function TimeDurationPage() {
         </div>
       </section>
 
+      <section className="py-16 sm:py-20 bg-orange-50 dot-grid border-t border-stone-100">
+        <div className="max-w-4xl mx-auto px-4">
+          <SectionHead
+            eyebrow="Step by step"
+            title="How to calculate time duration"
+            sub="By hand it is one subtraction with a borrowing step; the calculator above does the same thing in seconds and shows every unit at once."
+          />
+          <div className="text-left">
+            <div className="rounded-2xl bg-white border border-orange-100 p-6 sm:p-8">
+              <h3 className="font-display text-xl font-bold text-stone-900 mb-3">
+                Worked example: 09:07 to 17:38
+              </h3>
+              <p className="text-stone-600 leading-relaxed">
+                Subtract the start from the end, minutes first. The end minutes (38) are larger
+                than the start minutes (07), so no borrowing is needed: 38 − 07 = 31 minutes. Then
+                the hours: 17 − 09 = 8 hours. The duration is <strong>8 hours 31 minutes</strong> —
+                511 total minutes, or 8.52 decimal hours (31 ÷ 60 = 0.52). When the end minutes are
+                smaller than the start minutes, borrow one hour as 60 minutes first: from 09:45 to
+                17:10, rewrite 17:10 as 16:70, then 70 − 45 = 25 minutes and 16 − 09 = 7 hours,
+                giving 7 hours 25 minutes.
+              </p>
+            </div>
+            <h3 className="mt-8 font-display text-xl font-bold text-stone-900 mb-3">
+              Where time duration comes up in real life
+            </h3>
+            <ul className="space-y-3 text-stone-600 leading-relaxed list-disc pl-5">
+              <li>
+                <strong>Work hours and pay.</strong> Clock-in to clock-out, minus unpaid breaks, in
+                decimal hours — the figure payroll multiplies by your hourly rate. A week of shifts
+                is just this calculation repeated and added up.
+              </li>
+              <li>
+                <strong>Age and date duration.</strong> The gap between a birth date-time and now,
+                or between two milestones, expressed in days, hours and minutes. For whole-day
+                gaps, our{" "}
+                <Link href="/days-between-dates-calculator" className="font-semibold text-orange-700 hover:text-orange-800">
+                  days between dates calculator
+                </Link>{" "}
+                is the quicker tool.
+              </li>
+              <li>
+                <strong>Travel, cooking and deadlines.</strong> Flight time across time zones, how
+                long a slow-cooked dish has actually been on, or the exact hours left before a
+                submission closes. If you need a live ticking clock instead of a finished span, use
+                the{" "}
+                <Link href="/countdown-timer" className="font-semibold text-orange-700 hover:text-orange-800">
+                  countdown timer
+                </Link>
+                .
+              </li>
+            </ul>
+            <p className="mt-6 text-stone-600 leading-relaxed">
+              This calculator is one of the time tools in our{" "}
+              <Link href="/tools" className="font-semibold text-orange-700 hover:text-orange-800">
+                free tools hub
+              </Link>
+              , alongside the countdown timer and the date calculators.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-3xl mx-auto px-4">
           <SectionHead eyebrow="FAQ" title="Time duration questions, answered" />

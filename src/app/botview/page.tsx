@@ -120,6 +120,35 @@ export default async function BotViewPage({
         </div>
       </section>
 
+      {/* WHAT BOTVIEW SHOWS */}
+      <section className="bg-white border-b border-stone-100">
+        <div className="max-w-4xl mx-auto px-4 py-10 text-left">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-stone-900 mb-3">
+            What BotView shows
+          </h2>
+          <p className="text-stone-600 leading-relaxed">
+            Paste any public URL below and BotView fetches the page the way a crawler sees it,
+            then shows three scores out of 100 — <strong>SEO</strong> (can Google find and rank
+            it), <strong>AEO</strong> (can it be lifted as the direct answer) and{" "}
+            <strong>GEO / AI visibility</strong> (can ChatGPT, Claude and Perplexity read and cite
+            it) — followed by every individual check that passed, warned or failed, each with a
+            one-line fix. It is the flagship checker in our{" "}
+            <Link href="/tools" className="font-semibold text-orange-700 hover:text-orange-800">
+              free tools hub
+            </Link>
+            ; pair it with the{" "}
+            <Link href="/keyword-traffic-checker" className="font-semibold text-orange-700 hover:text-orange-800">
+              Keyword Traffic Checker
+            </Link>{" "}
+            to pick keywords worth winning, or the open-source{" "}
+            <Link href="/seo-agent-kit" className="font-semibold text-orange-700 hover:text-orange-800">
+              SEO Agent Kit
+            </Link>{" "}
+            to run the same audits from your own terminal.
+          </p>
+        </div>
+      </section>
+
       {/* CHECKER (form + report, client) */}
       <BotViewChecker initialUrl={url ?? ""} />
 
