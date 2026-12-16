@@ -81,6 +81,7 @@ export default function Footer() {
             <li><a href="https://games.tempmaill.tech" target="_blank" rel="noopener" className={menuLink}>PlayZone — Free Browser Games</a></li>
             <li><Link href="/seo-agent-kit" className={menuLink}>SEO Agent Kit — Open-Source SEO Toolkit</Link></li>
             <li><Link href="/botview" className={menuLink}>BotView</Link></li>
+            <li><Link href="/site-scan" className={menuLink}>Loophalt Site Scan</Link></li>
             <li><Link href="/keyword-traffic-checker" className={menuLink}>Keyword Traffic Checker</Link></li>
           </ul>
         </div>

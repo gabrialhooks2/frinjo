@@ -53,6 +53,12 @@ const TOOLS: Tool[] = [
     desc: "Free zero-dependency code security scanner — 99 checks for secrets, injection, XSS and weak crypto in JavaScript, Python, Go and PHP, plus Server Guard: live server protection with threat scoring, alarms and firewall auto-ban.",
   },
   {
+    name: "Loophalt Site Scan",
+    href: "/site-scan",
+    tag: "Security · Free checker",
+    desc: "One click, full site report: overall score, security headers, exposed .env/.git files, admin panels, HTTPS, speed, tech stack and SEO basics — every finding with its fix.",
+  },
+  {
     name: "Keyword Traffic Checker",
     href: "/keyword-traffic-checker",
     tag: "Keyword research",
