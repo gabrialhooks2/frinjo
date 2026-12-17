@@ -82,7 +82,7 @@ function stripTags(fragment: string): string {
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&copy;/gi, "(c)")
+    .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&copy;/gi, "(c)").replace(/\u00a9/g, "(c)")
     .replace(/&#0?169;/g, "(c)").replace(/&[a-z]+;/gi, " ")
     .replace(/\s+/g, " ").trim();
 }
