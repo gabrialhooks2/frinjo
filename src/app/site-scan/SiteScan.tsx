@@ -13,6 +13,13 @@ type Report = {
     checks: { id: string; name: string; status: "pass" | "partial" | "fail"; points: number; maxPoints: number; evidence: string; fix: string }[];
     privacyUrl: string | null; termsUrl: string | null; note: string;
   };
+  links?: {
+    totalFound: number; checked: number; internal: number; external: number;
+    valid: number; redirect: number; broken: number; blocked: number;
+    brokenLinks: { url: string; status: number; internal: boolean }[];
+    redirectLinks: { url: string; status: number; internal: boolean }[];
+    note: string;
+  };
   headers: { name: string; present: boolean; value: string | null; fix: string }[];
   headersPassed: number;
   exposed: { path: string; label: string; status: number; exposed: boolean; critical: boolean }[];
@@ -23,7 +30,7 @@ type Report = {
 };
 type HistoryRow = { host: string; score: number; grade: string; at: string };
 
-const TABS = ["Overview", "Security", "Performance", "SEO", "Compliance", "Tech"] as const;
+const TABS = ["Overview", "Security", "Performance", "SEO", "Compliance", "Links", "Tech"] as const;
 
 function scoreColor(s: number) {
   return s >= 80 ? "text-green-700" : s >= 60 ? "text-amber-600" : "text-red-600";
@@ -125,7 +132,7 @@ export default function SiteScan() {
       {error && (
         <div className="max-w-2xl mx-auto mt-8 rounded-3xl border border-red-200 bg-red-50 p-6 text-red-800 font-semibold text-center">{error}</div>
       )}
-      {loading && <p className="text-center text-stone-500 mt-8">Checking headers, exposed paths, speed, SEO and compliance — a few seconds…</p>}
+      {loading && <p className="text-center text-stone-500 mt-8">Checking headers, exposed paths, speed, SEO, compliance and links — a few seconds…</p>}
 
       {report && (
         <div className="mt-10">
@@ -146,6 +153,7 @@ export default function SiteScan() {
               { label: "Page Size", value: `${Math.max(1, Math.round(report.pageBytes / 1024))}`, sub: "KB HTML", color: "text-stone-900" },
               { label: "Exposed Paths", value: String(report.exposedCount), sub: "critical", color: report.exposedCount === 0 ? "text-green-700" : "text-red-600" },
               { label: "Headers Passed", value: `${report.headersPassed}/5`, sub: "security", color: scoreColor(report.headersPassed * 20) },
+              { label: "Broken Links", value: String(report.links?.broken ?? 0), sub: `of ${report.links?.checked ?? 0} checked`, color: (report.links?.broken ?? 0) === 0 ? "text-green-700" : "text-red-600" },
             ].map((s) => (
               <div key={s.label} className={statCard + " flex flex-col justify-center"}>
                 <p className={`font-display text-4xl font-bold ${s.color}`}>{s.value}<span className="text-base text-stone-400 font-semibold"> {s.sub}</span></p>
@@ -324,6 +332,65 @@ export default function SiteScan() {
                     {report.compliance.privacyUrl && report.compliance.termsUrl && " · "}
                     {report.compliance.termsUrl && <>Terms: <a href={report.compliance.termsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 hover:underline">{report.compliance.termsUrl}</a></>}
                   </p>
+                )}
+              </div>
+            )}
+
+
+            {tab === "Links" && (
+              <div className={card}>
+                <h3 className="font-display text-xl font-bold text-stone-900 mb-1">
+                  Broken links — <span className={(report.links?.broken ?? 0) === 0 ? "text-green-700" : "text-red-600"}>{report.links?.broken ?? 0} broken</span>
+                </h3>
+                <p className="text-stone-500 text-sm mb-5">
+                  {report.links
+                    ? `${report.links.checked} of ${report.links.totalFound} homepage links checked (${report.links.internal} internal, ${report.links.external} external). ${report.links.note}`
+                    : "Link data was not returned for this scan — run the scan again."}
+                </p>
+                {report.links && (
+                  <>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center mb-6">
+                      {[
+                        { label: "Valid", value: report.links.valid, cls: "text-green-700" },
+                        { label: "Redirect", value: report.links.redirect, cls: "text-amber-600" },
+                        { label: "Broken", value: report.links.broken, cls: "text-red-600" },
+                        { label: "Blocked", value: report.links.blocked, cls: "text-stone-500" },
+                      ].map((s) => (
+                        <div key={s.label} className="rounded-2xl bg-stone-50 p-5">
+                          <p className={`font-display text-3xl font-bold ${s.cls}`}>{s.value}</p>
+                          <p className="text-xs font-bold uppercase tracking-wider text-stone-500 mt-1">{s.label}</p>
+                        </div>
+                      ))}
+                    </div>
+                    {report.links.brokenLinks.length === 0 ? (
+                      <p className="text-stone-600">No broken links found among the links checked. 🎉</p>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm min-w-[520px]">
+                          <thead><tr className="text-stone-500 border-b border-stone-200"><th className="py-2 pr-4">Broken link</th><th className="py-2 pr-4">HTTP</th><th className="py-2">Type</th></tr></thead>
+                          <tbody>
+                            {report.links.brokenLinks.map((b) => (
+                              <tr key={b.url} className="border-b border-stone-100">
+                                <td className="py-3 pr-4 text-stone-800 break-all">{b.url}</td>
+                                <td className="py-3 pr-4"><span className="rounded-full bg-red-100 text-red-800 px-3 py-0.5 text-xs font-bold">{b.status || "no response"}</span></td>
+                                <td className="py-3 text-stone-600">{b.internal ? "Internal" : "External"}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    {report.links.redirectLinks.length > 0 && (
+                      <div className="mt-6">
+                        <h4 className="font-bold text-stone-900 mb-2">Redirecting links (update these to the final URL)</h4>
+                        <ul className="space-y-1 text-sm text-stone-600">
+                          {report.links.redirectLinks.map((r) => (
+                            <li key={r.url} className="break-all"><span className="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-xs font-bold mr-2">{r.status}</span>{r.url}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             )}

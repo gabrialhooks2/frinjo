@@ -300,7 +300,7 @@ export async function GET(req: NextRequest) {
     { name: "robots.txt", ok: robots, detail: robots ? "Reachable" : "Not found" },
     { name: "sitemap.xml", ok: sitemap, detail: sitemap ? "Reachable" : "Not found" },
   ];
-  const seoScore = Math.round((seoChecks.filter((c) => c.ok).length / seoChecks.length) * 100);
+  let seoScore = Math.round((seoChecks.filter((c) => c.ok).length / seoChecks.length) * 100);
   for (const c of seoChecks) if (!c.ok) findings.push({ severity: "warning", title: `SEO: ${c.name}`, detail: c.detail, fix: `Add/fix the ${c.name.toLowerCase()} on the homepage.` });
 
   // Tech detection
@@ -453,6 +453,77 @@ export async function GET(req: NextRequest) {
     else findings.push({ severity: "warning", title: `Compliance: ${c.name} ${c.status === "fail" ? "missing" : "incomplete"}`, detail: c.evidence, fix: c.fix });
   }
 
+
+  // --- Broken links ---------------------------------------------------------
+  // Homepage links (internal + external), deduped, capped at 100 checked
+  // (up to 70 internal + 30 external, filled from the rest) so the scan stays
+  // fast. Parallel batches of 10, HEAD first with GET fallback, 5s timeout,
+  // SSRF guard on every host. Status only — bodies are never read.
+  const uniqueLinks = [...new Map(links.map((l) => [l.href, l])).values()];
+  const isInternal = (href: string) => {
+    try { return new URL(href).hostname === finalUrl.hostname; } catch { return false; }
+  };
+  const internalLinks = uniqueLinks.filter((l) => isInternal(l.href));
+  const externalLinks = uniqueLinks.filter((l) => !isInternal(l.href));
+  const linksToCheck = [...internalLinks.slice(0, 70), ...externalLinks.slice(0, 30)];
+  for (const l of uniqueLinks) {
+    if (linksToCheck.length >= 100) break;
+    if (!linksToCheck.includes(l)) linksToCheck.push(l);
+  }
+  type LinkResult = { url: string; status: number; internal: boolean; state: "valid" | "redirect" | "broken" | "blocked" };
+  const checkLink = async (href: string): Promise<LinkResult> => {
+    const internal = isInternal(href);
+    let u: URL;
+    try { u = new URL(href); } catch { return { url: href, status: 0, internal, state: "broken" }; }
+    if (!(await assertPublicHost(u.hostname))) return { url: href, status: 0, internal, state: "blocked" };
+    try {
+      let r = await fetchWithTimeout(href, { method: "HEAD", redirect: "manual" }, 5000);
+      let status = r.status;
+      try { await r.body?.cancel(); } catch {}
+      if ([403, 405, 501].includes(status)) {
+        r = await fetchWithTimeout(href, { method: "GET", redirect: "manual" }, 5000);
+        status = r.status;
+        try { await r.body?.cancel(); } catch {}
+      }
+      const state = status >= 200 && status < 300 ? "valid"
+        : [301, 302, 303, 307, 308].includes(status) ? "redirect"
+        : [401, 403, 429].includes(status) ? "blocked" : "broken";
+      return { url: href, status, internal, state };
+    } catch {
+      return { url: href, status: 0, internal, state: "broken" };
+    }
+  };
+  const linkResults: LinkResult[] = [];
+  for (let i = 0; i < linksToCheck.length; i += 10) {
+    linkResults.push(...(await Promise.all(linksToCheck.slice(i, i + 10).map((l) => checkLink(l.href)))));
+  }
+  const linkCounts = {
+    valid: linkResults.filter((r) => r.state === "valid").length,
+    redirect: linkResults.filter((r) => r.state === "redirect").length,
+    broken: linkResults.filter((r) => r.state === "broken").length,
+    blocked: linkResults.filter((r) => r.state === "blocked").length,
+  };
+  const brokenLinks = linkResults.filter((r) => r.state === "broken").slice(0, 25)
+    .map((r) => ({ url: r.url, status: r.status, internal: r.internal }));
+  const redirectLinks = linkResults.filter((r) => r.state === "redirect").slice(0, 10)
+    .map((r) => ({ url: r.url, status: r.status, internal: r.internal }));
+  seoChecks.push({
+    name: "Broken links",
+    ok: linkCounts.broken === 0,
+    detail: `${linkCounts.broken} broken of ${linkResults.length} links checked (${linkCounts.valid} valid, ${linkCounts.redirect} redirect, ${linkCounts.blocked} blocked)`,
+  });
+  seoScore = Math.round((seoChecks.filter((c) => c.ok).length / seoChecks.length) * 100);
+  if (linkCounts.broken > 0) {
+    findings.push({
+      severity: "warning",
+      title: `${linkCounts.broken} broken link${linkCounts.broken === 1 ? "" : "s"} on the homepage`,
+      detail: brokenLinks.slice(0, 5).map((b) => `${b.url} (${b.status || "no response"})`).join("; "),
+      fix: "Fix or remove broken links — they lose visitors and waste crawl budget. See the Links tab for the full list.",
+    });
+  } else if (linkResults.length > 0) {
+    findings.push({ severity: "good", title: "No broken links", detail: `All ${linkResults.length} homepage links checked respond (${linkCounts.valid} valid, ${linkCounts.redirect} redirect, ${linkCounts.blocked} blocked by bot protection).` });
+  }
+
   // Scores
   let security = (https ? 25 : 0) + headersPassed * 9 + (exposedCount === 0 ? 30 : Math.max(0, 30 - exposedCount * 15));
   security = Math.max(0, Math.min(100, security));
@@ -483,6 +554,16 @@ export async function GET(req: NextRequest) {
         privacyUrl: privacyLink?.href ?? null,
         termsUrl: termsLink?.href ?? null,
         note: "Signal-based check of homepage HTML plus linked privacy/terms pages. Banners or details injected purely by JavaScript may not be detected; this is not legal advice.",
+      },
+      links: {
+        totalFound: uniqueLinks.length,
+        checked: linkResults.length,
+        internal: linkResults.filter((r) => r.internal).length,
+        external: linkResults.filter((r) => !r.internal).length,
+        ...linkCounts,
+        brokenLinks,
+        redirectLinks,
+        note: "Up to 100 homepage links checked (internal first). Blocked = the target refused our checker (401/403/429), which does not always mean the link is dead for visitors.",
       },
       headers: headerChecks,
       headersPassed,
