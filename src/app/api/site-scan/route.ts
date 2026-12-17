@@ -63,6 +63,88 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}, ms = 12000)
 
 type Finding = { severity: "critical" | "warning" | "good"; title: string; detail: string; fix?: string };
 
+
+type ComplianceStatus = "pass" | "partial" | "fail";
+type ComplianceCheck = {
+  id: string; name: string; status: ComplianceStatus;
+  points: number; maxPoints: number; evidence: string; fix: string;
+};
+
+// --- Compliance helpers -----------------------------------------------------
+// Server-side analysis of the fetched homepage HTML, plus the linked privacy /
+// terms pages when found (timeout + 256 KB cap each, SSRF guard re-checked on
+// every redirect hop). Detection is signal-based: a banner or policy injected
+// purely by client-side JS may not appear in the raw HTML, so the report says
+// so instead of claiming certainty.
+
+function stripTags(fragment: string): string {
+  return fragment
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&copy;/gi, "(c)")
+    .replace(/&#0?169;/g, "(c)").replace(/&[a-z]+;/gi, " ")
+    .replace(/\s+/g, " ").trim();
+}
+
+type PageLink = { href: string; text: string };
+function extractLinks(pageHtml: string, base: URL): PageLink[] {
+  const links: PageLink[] = [];
+  const re = /<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(pageHtml)) !== null && links.length < 400) {
+    try {
+      const u = new URL(m[1].trim(), base);
+      if (!["http:", "https:"].includes(u.protocol)) continue;
+      links.push({ href: u.toString(), text: stripTags(m[2]).slice(0, 80) });
+    } catch {}
+  }
+  return links;
+}
+
+async function fetchCapped(url: string, capBytes = 256_000): Promise<{ status: number; html: string } | null> {
+  let current = url;
+  for (let hop = 0; hop <= 3; hop++) {
+    const u = new URL(current);
+    if (!["http:", "https:"].includes(u.protocol) || !(await assertPublicHost(u.hostname))) return null;
+    let r: Response;
+    try {
+      r = await fetchWithTimeout(current, { redirect: "manual" }, 8000);
+    } catch { return null; }
+    const loc = r.headers.get("location");
+    if ([301, 302, 303, 307, 308].includes(r.status) && loc && hop < 3) {
+      try { await r.body?.cancel(); } catch {}
+      current = new URL(loc, current).toString();
+      continue;
+    }
+    let body = "";
+    try {
+      const reader = r.body?.getReader();
+      if (reader) {
+        const chunks: Uint8Array[] = [];
+        let total = 0;
+        while (total < capBytes) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) { chunks.push(value); total += value.length; }
+        }
+        try { await reader.cancel(); } catch {}
+        body = new TextDecoder("utf-8", { fatal: false }).decode(Buffer.concat(chunks.map((c) => Buffer.from(c))));
+      }
+    } catch {}
+    return { status: r.status, html: body };
+  }
+  return null;
+}
+
+function findLink(links: PageLink[], patterns: RegExp[]): PageLink | null {
+  for (const re of patterns) {
+    const hit = links.find((l) => re.test(l.href) || re.test(l.text));
+    if (hit) return hit;
+  }
+  return null;
+}
+
 export async function GET(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (throttled(ip)) {
@@ -236,11 +318,148 @@ export async function GET(req: NextRequest) {
   if (powered) tech.push(powered.split("/")[0]);
   if (server && !tech.includes(server.split("/")[0])) tech.push(server.split("/")[0]);
 
+
+  // --- Compliance -----------------------------------------------------------
+  // Weights (of 100): operator identity 25, cookie consent 20, privacy
+  // policy 25, terms 15, company details 15.
+  const pageText = stripTags(html);
+  const footerHtml = /<footer[\s\S]*?<\/footer>/i.exec(html)?.[0] ?? "";
+  const footerText = stripTags(footerHtml);
+  const links = extractLinks(html, finalUrl);
+
+  // 1) Operator identity (25): email 10, postal address 7, contact/about 8.
+  const emailHits = new Set<string>();
+  for (const m of html.matchAll(/mailto:([^"'?\s>]+)/gi)) {
+    try { emailHits.add(decodeURIComponent(m[1]).toLowerCase()); } catch { emailHits.add(m[1].toLowerCase()); }
+  }
+  for (const m of pageText.matchAll(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)) emailHits.add(m[0].toLowerCase());
+  const emails = [...emailHits].filter(
+    (e) => !/(example\.|your@|@example|@domain\.|@email\.|sentry|wixpress|\.png$|\.jpg$)/.test(e),
+  );
+  const postalPatterns: [RegExp, string][] = [
+    [/\bp\.?\s?o\.?\s?box\s+\d+/i, "PO Box"],
+    [/\b\d{1,6}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,3}\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Place|Pl|Highway|Hwy)\b/i, "street address"],
+    [/\b(?:suite|ste|floor|unit)\s+\d+/i, "suite/floor"],
+    [/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/, "UK postcode"],
+    [/\b(?:registered office|postal address|mailing address|head office)\b/i, "office/address wording"],
+  ];
+  const postalSignals = postalPatterns.filter(([re]) => re.test(pageText)).map(([, label]) => label);
+  const contactLink = findLink(links, [/contact/i, /about/i, /imprint|impressum/i]);
+  const identityPoints = (emails.length ? 10 : 0) + (postalSignals.length ? 7 : 0) + (contactLink ? 8 : 0);
+  const identityEvidence = [
+    emails.length ? `Email found: ${emails.slice(0, 3).join(", ")}` : "No contact email found on the homepage",
+    postalSignals.length ? `Postal signals: ${postalSignals.join(", ")}` : "No postal address signals",
+    contactLink ? `Contact/about link: ${contactLink.href}` : "No contact/about page link",
+  ].join(". ") + ".";
+
+  // 2) Cookie consent (20): banner/consent tool 12, reject option 8.
+  const consentTools = ["cookiebot", "onetrust", "cookieconsent", "tarteaucitron", "usercentrics", "didomi", "quantcast", "iubenda", "termly", "complianz", "borlabs", "osano", "trustarc", "cookieyes", "seers", "axeptio"];
+  const lowerHtml = html.toLowerCase();
+  const toolFound = consentTools.find((t) => lowerHtml.includes(t)) ?? null;
+  const bannerText = /\bcookies?\b[^.]{0,120}\b(accept|consent|agree|allow|we use|this (site|website) uses|privacy)\b/i.test(pageText)
+    || /\b(we use cookies|cookie (policy|settings|preferences|consent|banner)|gdpr|your privacy choices)\b/i.test(pageText);
+  const consentCodeSignal = /cookie[-_ ]?consent|consent[-_ ]?(banner|manager|mode)|gtag\(\s*["']consent["']/i.test(html);
+  const hasBanner = !!toolFound || bannerText || consentCodeSignal;
+  const rejectWording = /\b(reject all|reject cookies|decline( all)?|deny( all)?|refuse( all)?|only necessary|necessary only|essential only|only essential|manage (cookies|preferences|consent)|cookie settings)\b/i.test(pageText);
+  const cookiePoints = (hasBanner ? 12 : 0) + (hasBanner && rejectWording ? 8 : 0);
+  const cookieEvidence = hasBanner
+    ? `${toolFound ? `Consent tool detected: ${toolFound}. ` : bannerText ? "Cookie banner/consent wording found in homepage HTML. " : "Consent implementation signal found in page code (cookie-consent / consent mode); banner itself may be JavaScript-rendered. "}${rejectWording ? "Reject/decline or manage-preferences wording present." : "No reject/decline wording found — visitors may only be able to accept."}`
+    : "No cookie consent banner or known consent tool (Cookiebot, OneTrust, Usercentrics, etc.) found in homepage HTML. A banner injected purely by JavaScript may not appear here.";
+
+  // 3) Privacy policy (25): link 10, loads 5, content signals 10.
+  const privacyLink = findLink(links, [/privacy[-_ ]?policy/i, /\/privacy\b/i, /datenschutz/i]);
+  let privacyPoints = 0;
+  let privacyEvidence = "No privacy policy link found on the homepage.";
+  if (privacyLink) {
+    privacyPoints += 10;
+    const fetched = await fetchCapped(privacyLink.href);
+    if (fetched && fetched.status === 200 && fetched.html.length > 200) {
+      privacyPoints += 5;
+      const pText = stripTags(fetched.html);
+      const signals: string[] = [];
+      if (/\b(data controller|controller|we collect|personal (data|information))\b/i.test(pText)) { privacyPoints += 4; signals.push("controller / data collected"); }
+      if (/\b(retain|retention|how long we (keep|store)|storage period|keep your (data|information) for)\b/i.test(pText)) { privacyPoints += 3; signals.push("data retention"); }
+      if (/\b(your rights|right to (access|delete|erasure|rectif|object|portability)|data subject)\b/i.test(pText)) { privacyPoints += 3; signals.push("user rights"); }
+      privacyEvidence = `Privacy link loads (HTTP 200): ${privacyLink.href}. Content signals: ${signals.length ? signals.join(", ") : "none of controller/retention/rights wording found"}.`;
+    } else {
+      privacyEvidence = `Privacy link found (${privacyLink.href}) but the page did not load cleanly${fetched ? ` (HTTP ${fetched.status})` : ""}.`;
+    }
+  }
+
+  // 4) Terms of service (15): link 10, loads 5.
+  const termsLink = findLink(links, [/terms[-_ ](of[-_ ])?(service|use|conditions)/i, /\/terms\b/i, /\bagb\b/i]);
+  let termsPoints = 0;
+  let termsEvidence = "No terms of service / terms of use link found on the homepage.";
+  if (termsLink) {
+    termsPoints += 10;
+    const fetched = await fetchCapped(termsLink.href);
+    if (fetched && fetched.status === 200) {
+      termsPoints += 5;
+      termsEvidence = `Terms link loads (HTTP 200): ${termsLink.href}.`;
+    } else {
+      termsEvidence = `Terms link found (${termsLink.href}) but the page did not load cleanly${fetched ? ` (HTTP ${fetched.status})` : ""}.`;
+    }
+  }
+
+  // 5) Company details (15): company name 6, registration/VAT 5, office 4.
+  const companyScope = footerText || pageText;
+  const copyrightName = /\(c\)\s*(?:\d{4}(?:\s*[-–]\s*\d{4})?\s*)?([A-Z][A-Za-z0-9&.'-]*(?:\s+[A-Z][A-Za-z0-9&.'-]*){0,4})/.exec(companyScope)?.[1]?.trim() ?? null;
+  const legalSuffix = /\b(ltd|limited|llc|inc|corp|gmbh|pvt\.?\s*ltd|private limited|s\.a\.|b\.v\.|pty)\b/i.test(companyScope);
+  const hasCompanyName = !!copyrightName || legalSuffix;
+  const regWording = /\b(registration (number|no)|company (number|no)|registered in|vat( number| id| no)?|tax id|\bcin\b|\bntn\b|secp|chamber of commerce)\b/i.test(pageText);
+  const officeWording = /\b(registered office|head office|registered address)\b/i.test(pageText);
+  const companyPoints = (hasCompanyName ? 6 : 0) + (regWording ? 5 : 0) + (officeWording ? 4 : 0);
+  const companyEvidence = [
+    hasCompanyName ? `Company name signal${copyrightName ? `: (c) ${copyrightName}` : " (legal suffix in footer/page)"}` : "No company name / copyright owner signal in footer or page",
+    regWording ? "Registration/VAT wording present" : "No company registration or VAT wording",
+    officeWording ? "Registered/head office wording present" : "No registered office wording",
+  ].join(". ") + ".";
+
+  const complianceChecks: ComplianceCheck[] = [
+    {
+      id: "operator-identity", name: "Operator identity & contact",
+      status: identityPoints >= 18 ? "pass" : identityPoints > 0 ? "partial" : "fail",
+      points: identityPoints, maxPoints: 25, evidence: identityEvidence,
+      fix: "Show who operates the site: a contact email, postal address and a contact/about page linked from the footer.",
+    },
+    {
+      id: "cookie-consent", name: "Cookie consent banner",
+      status: cookiePoints >= 20 ? "pass" : cookiePoints > 0 ? "partial" : "fail",
+      points: cookiePoints, maxPoints: 20, evidence: cookieEvidence,
+      fix: "Add a consent banner (e.g. Cookiebot, Usercentrics) with Accept and Reject options shown with equal prominence.",
+    },
+    {
+      id: "privacy-policy", name: "Privacy policy",
+      status: privacyPoints >= 20 ? "pass" : privacyPoints > 0 ? "partial" : "fail",
+      points: privacyPoints, maxPoints: 25, evidence: privacyEvidence,
+      fix: "Publish a privacy policy naming the data controller, what is collected, how long it is kept, and user rights — linked from every page footer.",
+    },
+    {
+      id: "terms", name: "Terms of service",
+      status: termsPoints >= 15 ? "pass" : termsPoints > 0 ? "partial" : "fail",
+      points: termsPoints, maxPoints: 15, evidence: termsEvidence,
+      fix: "Publish terms of service / terms of use and link them from the footer.",
+    },
+    {
+      id: "company-details", name: "Company details",
+      status: companyPoints >= 10 ? "pass" : companyPoints > 0 ? "partial" : "fail",
+      points: companyPoints, maxPoints: 15, evidence: companyEvidence,
+      fix: "Add legal company name, registration/VAT number and registered office address to the footer or imprint page.",
+    },
+  ];
+  const complianceScore = complianceChecks.reduce((sum, c) => sum + c.points, 0);
+  for (const c of complianceChecks) {
+    if (c.status === "pass") findings.push({ severity: "good", title: `Compliance: ${c.name}`, detail: c.evidence });
+    else findings.push({ severity: "warning", title: `Compliance: ${c.name} ${c.status === "fail" ? "missing" : "incomplete"}`, detail: c.evidence, fix: c.fix });
+  }
+
   // Scores
   let security = (https ? 25 : 0) + headersPassed * 9 + (exposedCount === 0 ? 30 : Math.max(0, 30 - exposedCount * 15));
   security = Math.max(0, Math.min(100, security));
   const perf = Math.max(0, Math.min(100, Math.round(100 - Math.max(0, responseMs - 300) / 30 - Math.max(0, pageBytes / 1024 - 200) / 20)));
-  const overall = Math.round(security * 0.5 + perf * 0.25 + seoScore * 0.25);
+  // Overall weighting: Security 40%, Performance 20%, SEO 20%, Compliance 20%
+  // (section scores themselves are unchanged from the original method).
+  const overall = Math.round(security * 0.4 + perf * 0.2 + seoScore * 0.2 + complianceScore * 0.2);
   const grade = overall >= 90 ? "A" : overall >= 80 ? "B" : overall >= 70 ? "C" : overall >= 55 ? "D" : "F";
   if (responseMs > 2000) findings.push({ severity: "warning", title: "Slow first response", detail: `Homepage took ${responseMs} ms to respond.`, fix: "Cache pages at the CDN and cut server work per request." });
 
@@ -257,7 +476,14 @@ export async function GET(req: NextRequest) {
       responseMs,
       pageBytes,
       chain,
-      scores: { overall, grade, security, performance: perf, seo: seoScore },
+      scores: { overall, grade, security, performance: perf, seo: seoScore, compliance: complianceScore },
+      compliance: {
+        score: complianceScore,
+        checks: complianceChecks,
+        privacyUrl: privacyLink?.href ?? null,
+        termsUrl: termsLink?.href ?? null,
+        note: "Signal-based check of homepage HTML plus linked privacy/terms pages. Banners or details injected purely by JavaScript may not be detected; this is not legal advice.",
+      },
       headers: headerChecks,
       headersPassed,
       exposed: exposed.map(({ path, label, status, exposed: ex, critical }) => ({ path, label, status, exposed: ex, critical })),

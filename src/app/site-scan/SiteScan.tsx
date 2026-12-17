@@ -7,7 +7,12 @@ type Report = {
   reachable: boolean; scannedUrl: string; host: string; status: number; https: boolean;
   responseMs: number; pageBytes: number;
   chain: { url: string; status: number }[];
-  scores: { overall: number; grade: string; security: number; performance: number; seo: number };
+  scores: { overall: number; grade: string; security: number; performance: number; seo: number; compliance?: number };
+  compliance?: {
+    score: number;
+    checks: { id: string; name: string; status: "pass" | "partial" | "fail"; points: number; maxPoints: number; evidence: string; fix: string }[];
+    privacyUrl: string | null; termsUrl: string | null; note: string;
+  };
   headers: { name: string; present: boolean; value: string | null; fix: string }[];
   headersPassed: number;
   exposed: { path: string; label: string; status: number; exposed: boolean; critical: boolean }[];
@@ -18,7 +23,7 @@ type Report = {
 };
 type HistoryRow = { host: string; score: number; grade: string; at: string };
 
-const TABS = ["Overview", "Security", "Performance", "SEO", "Tech"] as const;
+const TABS = ["Overview", "Security", "Performance", "SEO", "Compliance", "Tech"] as const;
 
 function scoreColor(s: number) {
   return s >= 80 ? "text-green-700" : s >= 60 ? "text-amber-600" : "text-red-600";
@@ -120,7 +125,7 @@ export default function SiteScan() {
       {error && (
         <div className="max-w-2xl mx-auto mt-8 rounded-3xl border border-red-200 bg-red-50 p-6 text-red-800 font-semibold text-center">{error}</div>
       )}
-      {loading && <p className="text-center text-stone-500 mt-8">Checking headers, exposed paths, speed and SEO — a few seconds…</p>}
+      {loading && <p className="text-center text-stone-500 mt-8">Checking headers, exposed paths, speed, SEO and compliance — a few seconds…</p>}
 
       {report && (
         <div className="mt-10">
@@ -129,13 +134,14 @@ export default function SiteScan() {
           </p>
 
           {/* Ahrefs-style stat cards, Frinjo theme */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mt-6">
-            <div className={statCard + " col-span-2 md:col-span-1 lg:col-span-2"}>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+            <div className={statCard + " col-span-2"}>
               <Gauge score={report.scores.overall} grade={report.scores.grade} />
               <p className="mt-2 text-xs font-bold uppercase tracking-wider text-stone-500">Overall Score</p>
             </div>
             {[
               { label: "Security Score", value: String(report.scores.security), sub: "/ 100", color: scoreColor(report.scores.security) },
+              { label: "Compliance Score", value: String(report.scores.compliance ?? report.compliance?.score ?? 0), sub: "/ 100", color: scoreColor(report.scores.compliance ?? report.compliance?.score ?? 0) },
               { label: "Response Time", value: `${report.responseMs}`, sub: "ms", color: report.responseMs <= 800 ? "text-green-700" : report.responseMs <= 2000 ? "text-amber-600" : "text-red-600" },
               { label: "Page Size", value: `${Math.max(1, Math.round(report.pageBytes / 1024))}`, sub: "KB HTML", color: "text-stone-900" },
               { label: "Exposed Paths", value: String(report.exposedCount), sub: "critical", color: report.exposedCount === 0 ? "text-green-700" : "text-red-600" },
@@ -167,12 +173,14 @@ export default function SiteScan() {
                     { label: "Security", value: report.scores.security },
                     { label: "Performance", value: report.scores.performance },
                     { label: "SEO", value: report.scores.seo },
+                    { label: "Compliance", value: report.scores.compliance ?? report.compliance?.score ?? 0 },
                   ].map((b) => (
                     <div key={b.label} className="mb-4 last:mb-0">
                       <div className="flex justify-between font-semibold text-stone-700"><span>{b.label}</span><span className={scoreColor(b.value)}>{b.value}/100</span></div>
                       <div className="h-3 rounded-full bg-stone-100 mt-1 overflow-hidden"><div className={`h-full rounded-full ${barColor(b.value)}`} style={{ width: `${b.value}%` }} /></div>
                     </div>
                   ))}
+                  <p className="mt-4 text-sm text-stone-500">Overall = Security 40% + Performance 20% + SEO 20% + Compliance 20%.</p>
                   {report.chain.length > 1 && (
                     <p className="mt-4 text-sm text-stone-500">Redirects: {report.chain.map((c) => `${c.url} (${c.status})`).join(" → ")}</p>
                   )}
@@ -274,6 +282,49 @@ export default function SiteScan() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+
+            {tab === "Compliance" && (
+              <div className={card}>
+                <h3 className="font-display text-xl font-bold text-stone-900 mb-1">
+                  Compliance — <span className={scoreColor(report.compliance?.score ?? 0)}>{report.compliance?.score ?? 0}/100</span>
+                </h3>
+                <p className="text-stone-500 text-sm mb-5">
+                  Operator identity, cookie consent, privacy policy, terms and company details.
+                  {report.compliance?.note ? ` ${report.compliance.note}` : ""}
+                </p>
+                {!report.compliance ? (
+                  <p className="text-stone-600">Compliance data was not returned for this scan — run the scan again.</p>
+                ) : (
+                  <ul className="space-y-3">
+                    {report.compliance.checks.map((c) => (
+                      <li key={c.id} className="rounded-2xl border border-stone-200 p-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`inline-block rounded-full px-3 py-0.5 text-xs font-bold uppercase ${c.status === "pass" ? "bg-green-100 text-green-800" : c.status === "partial" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}>
+                            {c.status}
+                          </span>
+                          <p className="font-bold text-stone-900">{c.name}</p>
+                          <span className="ml-auto font-bold text-stone-500 text-sm">{c.points}/{c.maxPoints} pts</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-stone-100 mt-3 overflow-hidden">
+                          <div className={`h-full rounded-full ${barColor(Math.round((c.points / c.maxPoints) * 100))}`} style={{ width: `${Math.round((c.points / c.maxPoints) * 100)}%` }} />
+                        </div>
+                        <p className="text-stone-600 text-sm mt-3 break-words">{c.evidence}</p>
+                        {c.status !== "pass" && (
+                          <p className="text-sm mt-1"><span className="font-bold text-orange-700">Fix:</span> <span className="text-stone-700">{c.fix}</span></p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {report.compliance && (report.compliance.privacyUrl || report.compliance.termsUrl) && (
+                  <p className="text-sm text-stone-500 mt-5 break-all">
+                    {report.compliance.privacyUrl && <>Privacy policy: <a href={report.compliance.privacyUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 hover:underline">{report.compliance.privacyUrl}</a></>}
+                    {report.compliance.privacyUrl && report.compliance.termsUrl && " · "}
+                    {report.compliance.termsUrl && <>Terms: <a href={report.compliance.termsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 hover:underline">{report.compliance.termsUrl}</a></>}
+                  </p>
+                )}
               </div>
             )}
 

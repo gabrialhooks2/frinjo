@@ -3,9 +3,9 @@ import { SectionHead, Icon, btnOutline } from "@/components/ui";
 import SiteScan from "./SiteScan";
 
 export const metadata = {
-  title: "Loophalt Site Scan — Free Website Security & Stats Report",
+  title: "Loophalt Site Scan — Free Website Security, Compliance & Stats Report",
   description:
-    "One click, full report: scan any website for security headers, exposed .env/.git files, admin panels, HTTPS, speed, tech stack and SEO basics — with a score out of 100 and a fix for every issue. Free, no sign-up.",
+    "One click, full report: scan any website for security headers, exposed .env/.git files, HTTPS, speed, SEO basics and compliance — operator identity, cookie consent banner, privacy policy, terms and company details — with a score out of 100 and a fix for every issue. Free, no sign-up.",
   keywords: [
     "website security checker",
     "site scan",
@@ -19,7 +19,7 @@ export const metadata = {
     images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "WebStore Pro — Frinjo" }],
     title: "Loophalt Site Scan — Free Website Security Report | WebStore Pro",
     description:
-      "Enter any site, click once: overall score, security headers, exposed paths, speed, tech stack and SEO — every finding with its fix.",
+      "Enter any site, click once: overall score, security headers, exposed paths, speed, SEO and compliance (cookie consent, privacy policy, terms, company details) — every finding with its fix.",
     url: "https://frinjo.me/site-scan",
     type: "website",
   },
@@ -35,13 +35,17 @@ const appJsonLd = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   author: { "@type": "Organization", name: "WebStore Pro", url: "https://frinjo.me" },
   description:
-    "Free one-click website scanner: security headers, exposed sensitive files, admin panels, HTTPS, response time, tech stack and SEO basics, scored out of 100 with a fix for every finding.",
+    "Free one-click website scanner: security headers, exposed sensitive files, HTTPS, response time, SEO basics and compliance checks (operator identity, cookie consent, privacy policy, terms, company details), scored out of 100 with a fix for every finding.",
 };
 
 const FAQS: [string, string][] = [
   [
     "What does Loophalt Site Scan check?",
-    "One scan checks HTTPS, the five core security headers (HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy), whether sensitive paths like /.env, /.git/config and cloud credential files are publicly reachable, admin panel exposure, cookie flags, response time, page size, detected tech stack, and SEO basics like title, meta description, canonical, robots.txt and sitemap.xml.",
+    "One scan checks HTTPS, the five core security headers (HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy), whether sensitive paths like /.env, /.git/config and cloud credential files are publicly reachable, admin panel exposure, cookie flags, response time, page size, detected tech stack, SEO basics like title, meta description, canonical, robots.txt and sitemap.xml, and compliance: operator identity and contact details, cookie consent banner with a reject option, privacy policy, terms of service and company registration details.",
+  ],
+  [
+    "What does the compliance score cover?",
+    "Five checks scored out of 100: operator identity and contact details (25), cookie consent banner with a reject option (20), privacy policy that loads and covers controller, retention and user rights (25), terms of service (15), and company details like legal name, registration/VAT and registered office (15). It is a signal-based check of the homepage and linked policy pages — not legal advice.",
   ],
   [
     "Is it safe to scan my site?",
@@ -65,15 +69,16 @@ export default function SiteScanPage() {
         asH1
         eyebrow="Loophalt · Free tool"
         title="Site Scan — your whole site report in one click"
-        sub="Enter any website and get the full picture: overall score, security headers, exposed files, admin panels, speed, tech stack and SEO — every issue with its fix. Free, no sign-up."
+        sub="Enter any website and get the full picture: overall score, security headers, exposed files, speed, SEO and compliance — cookie consent, privacy policy, terms and company details. Every issue with its fix. Free, no sign-up."
       />
       <SiteScan />
 
-      <section className="mt-16 grid sm:grid-cols-3 gap-4">
+      <section className="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { icon: "shield", title: "Security first", text: "Missing CSP/HSTS, exposed .env or .git, reachable admin panels and weak cookie flags — flagged worst-first with fixes." },
           { icon: "bolt", title: "Speed & stats", text: "Response time, HTML size, redirect chain and a performance score, measured live on every scan." },
           { icon: "search", title: "SEO & tech", text: "Title, meta, canonical, robots.txt, sitemap — plus the platform stack detected behind the site." },
+          { icon: "check", title: "Compliance", text: "Operator identity, cookie consent with a reject option, privacy policy, terms and company details — scored out of 100." },
         ].map((f) => (
           <div key={f.title} className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
             <span className="text-orange-600"><Icon name={f.icon} className="w-8 h-8" /></span>
