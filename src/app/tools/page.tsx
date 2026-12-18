@@ -731,13 +731,6 @@ const TOOLS: Tool[] = [
     tag: "Disposable email",
     desc: "Free disposable email addresses — get an inbox in seconds for sign-ups and testing, and keep your real inbox spam-free.",
   },
-  {
-    name: "PlayZone",
-    href: "https://games.tempmaill.tech",
-    external: true,
-    tag: "Browser games",
-    desc: "Free browser games that run instantly with no download — plus guides and tips for classic card and puzzle games.",
-  },
 ];
 
 const collectionJsonLd = {
@@ -746,7 +739,7 @@ const collectionJsonLd = {
   name: "Free Tools — WebStore Pro",
   url: "https://frinjo.me/tools",
   description:
-    "A hub of WebStore Pro's free tools: BotView, Keyword Traffic Checker, IP Address Tracker, SEO Agent Kit, Temp Mail and PlayZone.",
+    "A hub of WebStore Pro's free tools: BotView, Keyword Traffic Checker, IP Address Tracker, SEO Agent Kit, Temp Mail.",
   mainEntity: {
     "@type": "ItemList",
     itemListElement: TOOLS.map((t, i) => ({
