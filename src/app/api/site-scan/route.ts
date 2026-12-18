@@ -241,22 +241,52 @@ export async function GET(req: NextRequest) {
   }
 
   // Exposed paths — status only, body never read.
+  // Hacker / bot probe surface — the paths attackers request most, grouped
+  // the way server logs show them. Status only; bodies are never read.
   const probePaths = [
-    { path: "/.env", critical: true, label: "Environment file (.env)" },
-    { path: "/.git/config", critical: true, label: "Git repository (.git/config)" },
-    { path: "/.aws/credentials", critical: true, label: "AWS credentials file" },
-    { path: "/phpinfo.php", critical: true, label: "phpinfo() page" },
-    { path: "/wp-admin", critical: false, label: "WordPress admin (/wp-admin)" },
-    { path: "/wp-login.php", critical: false, label: "WordPress login (/wp-login.php)" },
-    { path: "/admin", critical: false, label: "Admin panel (/admin)" },
+    { path: "/.env", critical: true, category: "Environment files", label: "Environment file (.env)" },
+    { path: "/.env.local", critical: true, category: "Environment files", label: "Local env file (.env.local)" },
+    { path: "/.env.production", critical: true, category: "Environment files", label: "Production env file" },
+    { path: "/wp-admin", critical: false, category: "WordPress & CMS", label: "WordPress admin (/wp-admin)" },
+    { path: "/wp-login.php", critical: false, category: "WordPress & CMS", label: "WordPress login (/wp-login.php)" },
+    { path: "/xmlrpc.php", critical: false, category: "WordPress & CMS", label: "WordPress XML-RPC" },
+    { path: "/wp-config.php", critical: true, category: "WordPress & CMS", label: "WordPress config (DB password)" },
+    { path: "/wp-config.php.bak", critical: true, category: "WordPress & CMS", label: "WordPress config backup" },
+    { path: "/administrator", critical: false, category: "WordPress & CMS", label: "Joomla admin (/administrator)" },
+    { path: "/shell.php", critical: true, category: "Script & backdoor candidates", label: "Web shell (shell.php)" },
+    { path: "/cmd.php", critical: true, category: "Script & backdoor candidates", label: "Command shell (cmd.php)" },
+    { path: "/upload.php", critical: false, category: "Script & backdoor candidates", label: "Upload endpoint (upload.php)" },
+    { path: "/.git/config", critical: true, category: "Git & CI metadata", label: "Git repository (.git/config)" },
+    { path: "/.git/HEAD", critical: true, category: "Git & CI metadata", label: "Git HEAD exposed" },
+    { path: "/.svn/entries", critical: true, category: "Git & CI metadata", label: "SVN metadata exposed" },
+    { path: "/phpinfo.php", critical: true, category: "Debug & server information", label: "phpinfo() page" },
+    { path: "/info.php", critical: true, category: "Debug & server information", label: "PHP info page (info.php)" },
+    { path: "/server-status", critical: true, category: "Debug & server information", label: "Apache server-status" },
+    { path: "/.DS_Store", critical: false, category: "Debug & server information", label: ".DS_Store folder leak" },
+    { path: "/backup.zip", critical: true, category: "Backups & configuration", label: "Site backup (backup.zip)" },
+    { path: "/backup.sql", critical: true, category: "Backups & configuration", label: "Database dump (backup.sql)" },
+    { path: "/db.sql", critical: true, category: "Backups & configuration", label: "Database dump (db.sql)" },
+    { path: "/config.php.bak", critical: true, category: "Backups & configuration", label: "Config backup (config.php.bak)" },
+    { path: "/config.bak", critical: true, category: "Backups & configuration", label: "Config backup (config.bak)" },
+    { path: "/.aws/credentials", critical: true, category: "Cloud & SSH credentials", label: "AWS credentials file" },
+    { path: "/.ssh/id_rsa", critical: true, category: "Cloud & SSH credentials", label: "SSH private key (.ssh/id_rsa)" },
+    { path: "/id_rsa", critical: true, category: "Cloud & SSH credentials", label: "SSH private key (id_rsa)" },
+    { path: "/admin", critical: false, category: "Admin & management routes", label: "Admin panel (/admin)" },
+    { path: "/admin/login", critical: false, category: "Admin & management routes", label: "Admin login (/admin/login)" },
+    { path: "/phpmyadmin", critical: false, category: "Admin & management routes", label: "phpMyAdmin panel" },
   ];
   const exposed = await Promise.all(
     probePaths.map(async (p) => {
       try {
         const r = await fetchWithTimeout(new URL(p.path, finalUrl).toString(), { redirect: "manual" }, 8000);
         const status = r.status;
+        const location = (r.headers.get("location") || "").toLowerCase();
         try { await r.body?.cancel(); } catch {}
-        const isExposed = p.critical ? status === 200 : status === 200 || [301, 302, 307, 308].includes(status);
+        // A redirect only counts when it leads to a login/admin page —
+        // trailing-slash and www redirects are not an exposure.
+        const redirectToPanel = [301, 302, 307, 308].includes(status) &&
+          /(login|admin|wp-admin|phpmyadmin|sign-?in)/.test(location);
+        const isExposed = p.critical ? status === 200 : status === 200 || redirectToPanel;
         return { ...p, status, exposed: isExposed };
       } catch {
         return { ...p, status: 0, exposed: false };
@@ -567,7 +597,7 @@ export async function GET(req: NextRequest) {
       },
       headers: headerChecks,
       headersPassed,
-      exposed: exposed.map(({ path, label, status, exposed: ex, critical }) => ({ path, label, status, exposed: ex, critical })),
+      exposed: exposed.map(({ path, label, category, status, exposed: ex, critical }) => ({ path, label, category, status, exposed: ex, critical })),
       exposedCount,
       cookies,
       seo: { title, metaDesc, checks: seoChecks, robots, sitemap, lang },

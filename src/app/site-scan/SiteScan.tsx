@@ -22,7 +22,7 @@ type Report = {
   };
   headers: { name: string; present: boolean; value: string | null; fix: string }[];
   headersPassed: number;
-  exposed: { path: string; label: string; status: number; exposed: boolean; critical: boolean }[];
+  exposed: { path: string; label: string; category?: string; status: number; exposed: boolean; critical: boolean }[];
   exposedCount: number;
   cookies: { name: string; secure: boolean; httpOnly: boolean; sameSite: string | null }[];
   seo: { title: string | null; metaDesc: string | null; checks: { name: string; ok: boolean; detail: string }[]; robots: boolean; sitemap: boolean; lang: string | null };
@@ -227,13 +227,21 @@ export default function SiteScan() {
                   </table>
                 </div>
                 <div className={card + " overflow-x-auto"}>
-                  <h3 className="font-display text-xl font-bold text-stone-900 mb-4">Exposed paths</h3>
+                  <h3 className="font-display text-xl font-bold text-stone-900 mb-1">Hacker attack surface</h3>
+                  <p className="text-sm text-stone-600 mb-4">
+                    The {report.exposed.length} paths bots and hackers probe most — .env files, WordPress logins, backdoor
+                    scripts, .git, backups, cloud/SSH credentials and admin routes.{" "}
+                    {report.exposedCount === 0
+                      ? "None of the critical files are reachable: this site gives attackers nothing to grab."
+                      : `${report.exposedCount} critical path(s) are open — close them today.`}
+                  </p>
                   <table className="w-full text-left text-sm min-w-[520px]">
-                    <thead><tr className="text-stone-500 border-b border-stone-200"><th className="py-2 pr-4">Path</th><th className="py-2 pr-4">HTTP</th><th className="py-2">Verdict</th></tr></thead>
+                    <thead><tr className="text-stone-500 border-b border-stone-200"><th className="py-2 pr-4">Path</th><th className="py-2 pr-4">Category</th><th className="py-2 pr-4">HTTP</th><th className="py-2">Verdict</th></tr></thead>
                     <tbody>
                       {report.exposed.map((e) => (
                         <tr key={e.path} className="border-b border-stone-100">
                           <td className="py-3 pr-4 font-semibold text-stone-800">{e.label} <span className="text-stone-400 font-normal">{e.path}</span></td>
+                          <td className="py-3 pr-4 text-stone-500">{e.category ?? "—"}</td>
                           <td className="py-3 pr-4 text-stone-600">{e.status || "—"}</td>
                           <td className="py-3">{e.exposed
                             ? <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${e.critical ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"}`}>{e.critical ? "EXPOSED" : "REACHABLE"}</span>
@@ -242,7 +250,11 @@ export default function SiteScan() {
                       ))}
                     </tbody>
                   </table>
-                  <p className="text-xs text-stone-400 mt-3">Probes check status only — file contents are never downloaded or shown.</p>
+                  <p className="text-xs text-stone-400 mt-3">
+                    Probes check status only — file contents are never downloaded or shown. This scan runs from outside
+                    your site, so it shows which doors are open; counting actual attack attempts needs your own
+                    server logs or analytics.
+                  </p>
                 </div>
                 <div className={card}>
                   <h3 className="font-display text-xl font-bold text-stone-900 mb-4">Cookies</h3>
