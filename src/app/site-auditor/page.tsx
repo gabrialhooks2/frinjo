@@ -3,7 +3,7 @@ import { SectionHead, Icon, btnOutline } from "@/components/ui";
 import SiteAuditor from "./SiteAuditor";
 
 export const metadata = {
-  title: "Loophalt Site Auditor — Free Website Security, Compliance & Stats Report",
+  title: "Loophalt Site Auditor — Free Website Security Report",
   description:
     "One click, full report: scan any website for security headers, exposed .env/.git files, HTTPS, speed, SEO basics and compliance — operator identity, cookie consent banner, privacy policy, terms and company details — with a score out of 100 and a fix for every issue. Free, no sign-up.",
   keywords: [
