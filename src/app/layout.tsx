@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://frinjo.me"),
   title: {
     default: "WebStore Pro | Full Stack Web Developer",
-    template: "%s | WebStore Pro",
+    template: "%s",
   },
   description:
     "WebStore Pro builds full stack websites & web apps with admin panel, dashboards, Cash on Delivery, JazzCash & WhatsApp ordering — delivered in days.",
