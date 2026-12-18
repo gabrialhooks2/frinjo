@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Loophalt Site Scan — one-click public site report.
+// Loophalt Site Auditor — one-click public site report.
 // Safety: only public http(s) hosts, private/reserved IPs blocked (SSRF guard),
 // exposed-path probes are status-only — response bodies of sensitive paths are
 // never read, returned or displayed.
@@ -49,7 +49,7 @@ async function assertPublicHost(hostname: string): Promise<boolean> {
   }
 }
 
-const UA = "LoophaltSiteScan/1.0 (+https://frinjo.me/site-scan)";
+const UA = "LoophaltSiteAuditor/1.0 (+https://frinjo.me/site-auditor)";
 
 async function fetchWithTimeout(url: string, init: RequestInit = {}, ms = 12000) {
   const ctrl = new AbortController();

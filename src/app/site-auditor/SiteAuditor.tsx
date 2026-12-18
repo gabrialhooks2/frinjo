@@ -65,7 +65,7 @@ function Gauge({ score, grade }: { score: number; grade: string }) {
   );
 }
 
-export default function SiteScan() {
+export default function SiteAuditor() {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +74,7 @@ export default function SiteScan() {
   const [history, setHistory] = useState<HistoryRow[]>([]);
 
   useEffect(() => {
-    try { setHistory(JSON.parse(localStorage.getItem("loophalt-site-scan-history") || "[]")); } catch {}
+    try { setHistory(JSON.parse(localStorage.getItem("loophalt-site-auditor-history") || "[]")); } catch {}
   }, []);
 
   async function scan(target?: string) {
@@ -82,14 +82,14 @@ export default function SiteScan() {
     if (!q) { setError("Enter a website first, e.g. example.com"); return; }
     setLoading(true); setError(null);
     try {
-      const r = await fetch(`/api/site-scan?url=${encodeURIComponent(q)}`);
+      const r = await fetch(`/api/site-auditor?url=${encodeURIComponent(q)}`);
       const data = await r.json();
       if (!r.ok || data.error) { setError(data.error || "Scan failed. Please try again."); setReport(null); return; }
       setReport(data); setTab("Overview");
       const row: HistoryRow = { host: data.host, score: data.scores.overall, grade: data.scores.grade, at: data.scannedAt };
       setHistory((prev) => {
         const next = [row, ...prev].slice(0, 20);
-        try { localStorage.setItem("loophalt-site-scan-history", JSON.stringify(next)); } catch {}
+        try { localStorage.setItem("loophalt-site-auditor-history", JSON.stringify(next)); } catch {}
         return next;
       });
     } catch {
