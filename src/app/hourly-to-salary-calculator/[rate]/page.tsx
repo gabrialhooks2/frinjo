@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SectionHead, Icon, btnPrimary } from "@/components/ui";
 import HourlySalary from "../HourlySalary";
 import { POPULAR_RATES, rateSlug, breakdown, money, estimateNet } from "../rates";
+import { RATE_GUIDES } from "../rate-guides";
 
 export function generateStaticParams() {
   return POPULAR_RATES.map((r) => ({ rate: rateSlug(r) }));
@@ -146,6 +147,37 @@ export default async function RatePage({ params }: { params: Promise<{ rate: str
               note: `${money(b.annual)} a year gross is top-decile hourly territory. Housing at the 30% guideline would be ${money(rentRule)} a month — well above typical rents in most cities — so the binding questions become tax planning and benefits rather than cash flow. At an effective rate near ${net.effectiveRate}%, retirement contributions and HSA/FSA deductions are worth materially more per dollar than at lower rates.`,
             };
 
+  const guide = RATE_GUIDES[r];
+  const scheduleRows = [20, 30, 37.5, 40].map((h) => {
+    const sb = breakdown(r, h, 52);
+    const sn = estimateNet(sb.annual);
+    return { hours: h, weekly: sb.weekly, monthly: sb.monthly, annual: sb.annual, netMonthly: sn.monthly };
+  });
+  const overtimeRow = {
+    hours: 45,
+    weekly: overtimeWeekly,
+    monthly: (overtimeWeekly * 52) / 12,
+    annual: overtimeWeekly * 52,
+    netMonthly: estimateNet(overtimeWeekly * 52).monthly,
+  };
+  const cadenceRows: [string, number, string][] = [
+    ["Weekly", b.weekly, "52 paychecks a year"],
+    ["Every two weeks", b.biweekly, "26 paychecks — two months a year carry a third"],
+    ["Twice a month", b.annual / 24, "24 paychecks, same dates each month"],
+    ["Monthly", b.monthly, "12 paychecks, the largest single check"],
+  ];
+  const raiseRows = [1, 2, 5].map((d) => ({
+    delta: d,
+    rate: r + d,
+    annual: breakdown(r + d, 40, 52).annual,
+    gain: breakdown(r + d, 40, 52).annual - b.annual,
+  }));
+  const targetRows = [50000, 75000, 100000].map((t) => ({
+    target: t,
+    hoursPerWeek: t / (r * 52),
+    rateNeeded: t / (40 * 52),
+  }));
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -245,6 +277,122 @@ export default async function RatePage({ params }: { params: Promise<{ rate: str
               time-and-a-half. When comparing a wage offer against a salary, compare these annual
               gross figures, then adjust for paid leave and benefits, which hourly roles often lack.
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* COMPUTED TABLES + PER-RATE GUIDE — page-specific value */}
+      <section className="py-16 sm:py-20 bg-white border-t border-stone-100">
+        <div className="max-w-3xl mx-auto px-4">
+          <SectionHead eyebrow="The numbers" title={`$${r} an hour, worked out in full`} />
+          <div className="space-y-8 text-stone-600 leading-relaxed text-left">
+            <div>
+              <h3 className="font-display text-2xl font-bold text-stone-900 mb-3">
+                $${r} an hour at every common schedule
+              </h3>
+              <div className="overflow-x-auto rounded-2xl border border-stone-200">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-stone-50 text-left">
+                      <th className="px-4 py-3 font-bold text-stone-900">Schedule</th>
+                      <th className="px-4 py-3 font-bold text-stone-900">Per week</th>
+                      <th className="px-4 py-3 font-bold text-stone-900">Per month</th>
+                      <th className="px-4 py-3 font-bold text-stone-900">Per year</th>
+                      <th className="px-4 py-3 font-bold text-stone-900">Take-home / month (est.)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {scheduleRows.map((row) => (
+                      <tr key={row.hours} className="border-t border-stone-100">
+                        <td className="px-4 py-3 font-semibold text-stone-900">{row.hours} hrs/week</td>
+                        <td className="px-4 py-3">{money(row.weekly)}</td>
+                        <td className="px-4 py-3">{money(row.monthly)}</td>
+                        <td className="px-4 py-3">{money(row.annual)}</td>
+                        <td className="px-4 py-3">{money(row.netMonthly)}</td>
+                      </tr>
+                    ))}
+                    <tr className="border-t border-stone-100 bg-orange-50/60">
+                      <td className="px-4 py-3 font-semibold text-stone-900">40 hrs + 5 overtime</td>
+                      <td className="px-4 py-3">{money(overtimeRow.weekly)}</td>
+                      <td className="px-4 py-3">{money(overtimeRow.monthly)}</td>
+                      <td className="px-4 py-3">{money(overtimeRow.annual)}</td>
+                      <td className="px-4 py-3">{money(overtimeRow.netMonthly)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-sm text-stone-500">
+                Gross figures assume 52 paid weeks. Take-home estimates use 2026 federal tax for a
+                single filer plus FICA; state tax is not included. The overtime row prices the extra
+                five hours at time-and-a-half ({money(r * 1.5)} an hour).
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-display text-2xl font-bold text-stone-900 mb-3">
+                How $${r} an hour arrives in paychecks
+              </h3>
+              <div className="overflow-hidden rounded-2xl border border-stone-200">
+                {cadenceRows.map(([label, val, note], i) => (
+                  <div key={label} className={`flex items-center justify-between gap-4 px-5 py-4 ${i % 2 ? "bg-stone-50" : "bg-white"}`}>
+                    <span>
+                      <span className="font-semibold text-stone-900">{label}</span>
+                      <span className="block text-sm text-stone-500">{note}</span>
+                    </span>
+                    <span className="font-display text-xl font-bold text-stone-900">{money(val)}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3">
+                The annual total is {money(b.annual)} however it is sliced, but cash-flow planning
+                differs: biweekly pay at {money(b.biweekly)} leaves two &ldquo;extra&rdquo; paychecks a
+                year that monthly budgeting often misses, while twice-monthly pay of{" "}
+                {money(b.annual / 24)} lines up neatly with rent and bill dates.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-display text-2xl font-bold text-stone-900 mb-3">
+                What the next raise from $${r} is worth
+              </h3>
+              <ul className="list-disc pl-6 space-y-2">
+                {raiseRows.map((row) => (
+                  <li key={row.delta}>
+                    <strong className="text-stone-900">${row.rate} an hour</strong> (+${row.delta}) pays{" "}
+                    {money(row.annual)} a year full-time — {money(row.gain)} more than ${r}.
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3">
+                To reach round annual targets at 40 hours a week you would need{" "}
+                {targetRows.map((t, i) => (
+                  <span key={t.target}>
+                    {i > 0 ? ", " : ""}${t.rateNeeded.toFixed(2)} an hour for {money(t.target)}
+                  </span>
+                ))}
+                . At the current ${r} rate those targets take{" "}
+                {targetRows.map((t, i) => (
+                  <span key={t.target}>
+                    {i > 0 ? ", " : ""}
+                    {t.hoursPerWeek.toFixed(1)} hrs/week for {money(t.target)}
+                  </span>
+                ))}{" "}
+                — which is why hours, overtime and rate have to be negotiated together.
+              </p>
+            </div>
+
+            {guide && (
+              <div>
+                <h3 className="font-display text-2xl font-bold text-stone-900 mb-3">{guide.headline}</h3>
+                <p>{guide.context}</p>
+                <p className="mt-4">
+                  <strong className="text-stone-900">The decision that matters:</strong> {guide.decision}
+                </p>
+                <p className="mt-4">
+                  <strong className="text-stone-900">Watch out:</strong> {guide.watchOut}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </section>

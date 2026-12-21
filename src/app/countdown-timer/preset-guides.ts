@@ -153,3 +153,29 @@ export const PRESET_GUIDES: Record<string, PresetGuide> = {
     tip: "For meetings, put the countdown where everyone can see it. Groups self-regulate when the remaining time is visible.",
   },
 };
+
+/** One specific trap per duration — the limit of each preset, stated plainly. */
+export const PRESET_WATCHOUTS: Record<string, string> = {
+  "1-minute-timer":
+    "One minute is too short for anything with setup cost. If you spend twenty seconds preparing, the timer measures preparation, not the task — pick tasks that start instantly, like a plank or clearing one surface.",
+  "2-minute-timer":
+    "The two-minute rule fails when 'quick' tasks quietly expand. If the alarm rings and you are mid-reply, the task was never a two-minute task — schedule it properly instead of restarting the timer and pretending.",
+  "3-minute-timer":
+    "Three minutes is unforgiving for cooking precision: egg size, starting temperature and altitude all shift the result. Treat the timer as a checkpoint to inspect, not a guarantee of doneness.",
+  "5-minute-timer":
+    "Five-minute breaks drift because they feel too short to matter. Without a visible countdown, a Pomodoro break becomes fifteen minutes of scrolling and the next focus block never starts.",
+  "10-minute-timer":
+    "Ten minutes is long enough to start deep work and too short to finish it. Use it for sprints with a defined stopping point, or you will spend the last minutes dreading the interruption instead of working.",
+  "15-minute-timer":
+    "Quarter-hour blocks fragment easily: three of them back-to-back with phone checks between is not forty-five minutes of focus. Protect the boundary — one block, one job, then a real pause.",
+  "20-minute-timer":
+    "For naps, twenty minutes is a ceiling, not a target. If you regularly sleep through the alarm, you are sleep-deprived, not bad at napping — fix the night, not the timer.",
+  "25-minute-timer":
+    "Pomodoro breaks are part of the method, not a reward you can skip. Working through breaks feels productive and quietly destroys the fourth cycle; the alarm is for stopping, too.",
+  "30-minute-timer":
+    "Half-hour blocks invite meeting creep: a 30-minute timer on a call only works if someone owns the agenda. Without one, the countdown just documents how long the drift lasted.",
+  "45-minute-timer":
+    "At forty-five minutes, posture, eyes and hydration become the limiting factor. A 45/15 rhythm with real movement in the break outperforms back-to-back 45s at a desk.",
+  "60-minute-timer":
+    "An hour is long enough for attention to fade unnoticed. Split it with internal checkpoints — quarters at 45, 30 and 15 minutes remaining — or the last stretch is usually the least productive.",
+};

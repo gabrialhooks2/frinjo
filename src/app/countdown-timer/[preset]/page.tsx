@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SectionHead, Icon, btnPrimary } from "@/components/ui";
 import CountdownTimer from "../CountdownTimer";
 import { TIMER_PRESETS, presetBySlug } from "../presets";
-import { PRESET_GUIDES } from "../preset-guides";
+import { PRESET_GUIDES, PRESET_WATCHOUTS } from "../preset-guides";
 
 export function generateStaticParams() {
   return TIMER_PRESETS.map((p) => ({ preset: p.slug }));
@@ -84,6 +84,27 @@ export default async function PresetTimerPage({ params }: { params: Promise<{ pr
     ],
   ];
 
+  const watchOut = PRESET_WATCHOUTS[p.slug];
+  const fmtClock = (totalSeconds: number) => {
+    const m = Math.floor(totalSeconds / 60);
+    const sec = Math.round(totalSeconds % 60);
+    return sec === 0 ? `${m} min` : `${m}:${String(sec).padStart(2, "0")}`;
+  };
+  const checkpoints = [0.75, 0.5, 0.25].map((f) => ({
+    label: `${Math.round(f * 100)}% left`,
+    remaining: fmtClock(seconds * f),
+    elapsed: fmtClock(seconds * (1 - f)),
+  }));
+  const cyclesPerHour = 60 / p.minutes;
+  const cyclesPerWorkday = Math.floor(480 / p.minutes);
+  const splitRows: [string, string][] = [
+    ["Halfway point", `${fmtClock(seconds / 2)} remaining`],
+    ["Quarter marks", `every ${fmtClock(seconds / 4)}`],
+    ["Sessions in one hour", cyclesPerHour >= 1 ? `${Number.isInteger(cyclesPerHour) ? cyclesPerHour : cyclesPerHour.toFixed(1)} back to back` : "one session spans more than an hour"],
+    ["Sessions in an 8-hour day", `${cyclesPerWorkday} with no breaks`],
+    ["With a 5-minute break after each", `${Math.floor(480 / (p.minutes + 5))} cycles in 8 hours`],
+  ];
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -143,6 +164,51 @@ export default async function PresetTimerPage({ params }: { params: Promise<{ pr
           </div>
         </section>
       )}
+
+      {/* COMPUTED PLAN + LIMIT — specific to this duration */}
+      <section className="py-16 sm:py-20 bg-white border-t border-stone-100">
+        <div className="max-w-3xl mx-auto px-4">
+          <SectionHead eyebrow="Plan it" title={`Using ${p.minutes} minutes well`} />
+          <div className="space-y-8 text-stone-600 leading-relaxed text-left">
+            <div>
+              <h3 className="font-display text-2xl font-bold text-stone-900 mb-3">
+                Checkpoints inside a {p.minutes}-minute countdown
+              </h3>
+              <div className="overflow-hidden rounded-2xl border border-stone-200">
+                {checkpoints.map((c, i) => (
+                  <div key={c.label} className={`flex items-center justify-between px-5 py-4 ${i % 2 ? "bg-stone-50" : "bg-white"}`}>
+                    <span className="font-semibold text-stone-900">{c.label}</span>
+                    <span>{c.remaining} remaining · {c.elapsed} elapsed</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3">
+                Glancing at the tab title at these marks tells you whether you are pacing well without
+                watching the seconds. If the halfway checkpoint arrives and the task is nowhere near
+                half done, renegotiate the plan then — not at zero.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-display text-2xl font-bold text-stone-900 mb-3">
+                How {p.minutes}-minute blocks stack up
+              </h3>
+              <div className="overflow-hidden rounded-2xl border border-stone-200">
+                {splitRows.map(([label, val], i) => (
+                  <div key={label} className={`flex items-center justify-between gap-4 px-5 py-4 ${i % 2 ? "bg-stone-50" : "bg-white"}`}>
+                    <span className="font-semibold text-stone-900">{label}</span>
+                    <span>{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {watchOut && (
+              <p>
+                <strong className="text-stone-900">Watch out:</strong> {watchOut}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
 
       <section className="py-16 sm:py-20 bg-white border-t border-stone-100">
         <div className="max-w-3xl mx-auto px-4">
