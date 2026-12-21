@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { BRAND, FAQS, SERVICES } from "@/lib/content";
-import { getDb, mapPortfolioItem, mapTestimonial } from "@/lib/db";
-import { SectionHead, Icon, Stars, btnPrimary, btnOutline, btnDark } from "@/components/ui";
+import { getDb, mapPortfolioItem } from "@/lib/db";
+import { SectionHead, Icon, btnPrimary, btnOutline, btnDark } from "@/components/ui";
 import PricingCards from "@/components/PricingCards";
-import FeedbackForm from "@/components/FeedbackForm";
 
-// ISR: portfolio/testimonials come from the DB — re-render at most hourly
+// ISR: portfolio comes from the DB — re-render at most hourly
 // instead of on every request.
 export const revalidate = 3600;
 
@@ -70,7 +69,6 @@ function BrowserMock({ title, hue }: { title: string; hue: string }) {
 export default async function HomePage() {
   const db = await getDb();
   const portfolio = (await db.prepare("SELECT * FROM portfolio_items ORDER BY id DESC LIMIT 3").all()).map(mapPortfolioItem);
-  const testimonials = (await db.prepare("SELECT * FROM testimonials WHERE status = 'approved' ORDER BY id DESC LIMIT 3").all()).map(mapTestimonial);
   const waHref = `https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent("Hi! I want a website for my business.")}`;
 
   const faqJsonLd = {
@@ -238,28 +236,6 @@ export default async function HomePage() {
           <p className="text-center mt-8 text-sm text-stone-500">
             Need something custom? <Link href="/contact" className="text-orange-700 font-semibold underline">Tell me about your project</Link> — I'll quote it personally.
           </p>
-        </div>
-      </section>
-
-      {/* ---------- TESTIMONIALS ---------- */}
-      <section className="py-20 bg-orange-50 dot-grid">
-        <div className="max-w-6xl mx-auto px-4">
-          <SectionHead eyebrow="Client love" title="Trusted by business owners" />
-          <div className="grid gap-6 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <figure key={t.id} className="rounded-2xl bg-white border border-stone-200 p-7 shadow-sm">
-                <Icon name="quote" className="w-8 h-8 text-orange-500 mb-4" />
-                <blockquote className="text-stone-700 text-sm leading-relaxed mb-5">“{t.text}”</blockquote>
-                <figcaption className="flex items-center justify-between">
-                  <span className="text-stone-900 font-semibold text-sm">{t.name}</span>
-                  <Stars rating={t.rating} />
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          <div className="max-w-2xl mx-auto mt-10">
-            <FeedbackForm />
-          </div>
         </div>
       </section>
 
