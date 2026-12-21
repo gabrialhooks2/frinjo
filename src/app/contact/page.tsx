@@ -106,6 +106,22 @@ export default function ContactPage() {
               <p className="mt-6 text-sm text-stone-500">📧 {BRAND.email}</p>
             </div>
             <div className="rounded-3xl bg-white border border-stone-200 p-8">
+              <h2 className="font-bold text-stone-900 mb-4">Who you are contacting</h2>
+              <p className="text-sm text-stone-600 leading-relaxed">
+                {BRAND.name} is operated by <strong>Muhammad Raza Haider</strong>, a full stack
+                web developer working remote-first and serving clients worldwide with a US focus.
+                Your inquiry goes directly to him — no account managers, no hand-offs.
+              </p>
+              <p className="mt-3 text-sm text-stone-600 leading-relaxed">
+                Spotted an error in an article or tool? Send the page URL and what is wrong, and
+                it will be checked against the primary source and corrected — see our{" "}
+                <a href="/editorial-policy" className="font-semibold text-orange-700 hover:text-orange-800 underline">
+                  Editorial Policy
+                </a>
+                .
+              </p>
+            </div>
+            <div className="rounded-3xl bg-white border border-stone-200 p-8">
               <h2 className="font-bold text-stone-900 mb-4">What happens next?</h2>
               <ol className="space-y-3 text-sm text-stone-600">
                 <li className="flex gap-3"><span className="font-bold text-orange-700">1.</span> I read your inquiry and reply with questions or a quote.</li>

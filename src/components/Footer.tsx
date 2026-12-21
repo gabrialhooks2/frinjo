@@ -91,6 +91,7 @@ export default function Footer() {
           <span className="flex gap-4">
             <Link href="/privacy" className="hover:text-orange-600 transition">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-orange-600 transition">Terms of Service</Link>
+            <Link href="/editorial-policy" className="hover:text-orange-600 transition">Editorial Policy</Link>
             <Link href="/about" className="hover:text-orange-600 transition">About</Link>
           </span>
         </div>

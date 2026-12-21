@@ -245,12 +245,6 @@ const TOOLS: Tool[] = [
     desc: "Free tools in French: a salaire brut en net converter (cadre, non-cadre, fonction publique, after income tax), a générateur de faux nom with local French, Belgian, Swiss and Québec data, and a calcul IMC on the WHO scale.",
   },
   {
-    name: "SMM Panel",
-    href: "/smm-panel",
-    tag: "SMM · Growth Service",
-    desc: "WebStore Pro's social media panel: Instagram, YouTube, TikTok, Facebook, X and Telegram followers, views, likes and subscribers with wallet balance, transparent per-1,000 rates and live order tracking. Funds via Binance, Payoneer, JazzCash or Easypaisa.",
-  },
-  {
     name: "Password Generator",
     href: "/password-generator",
     tag: "Security · Privacy",

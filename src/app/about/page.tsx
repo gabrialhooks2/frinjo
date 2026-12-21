@@ -28,7 +28,7 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   "@id": "https://frinjo.me/about#raza",
-  name: "Muhamad Raza Haider",
+  name: "Muhammad Raza Haider",
   alternateName: "Raza",
   jobTitle: "Full Stack Web Developer",
   url: "https://frinjo.me/about",
@@ -59,15 +59,15 @@ const STACK = [
   ["Next.js & React", "Modern, fast frontends and full stack apps — the same stack behind every site I ship."],
   ["TypeScript & Tailwind CSS", "Clean, typed code and responsive designs that look right on every screen size."],
   ["PostgreSQL, Turso & Prisma-style data layers", "Real databases behind your products, orders, listings and accounts — no spreadsheet hacks."],
-  ["Payments & ordering", "Stripe, PayPal, JazzCash/Easypaisa, Cash on Delivery and one-tap WhatsApp ordering."],
+  ["Payments & ordering", "Payoneer, Binance, JazzCash/Easypaisa, Cash on Delivery and one-tap WhatsApp ordering."],
   ["SEO built in", "Proper titles, descriptions, schema and sitemaps from day one — plus 100+ free tools I built and rank on this very site."],
   ["Open source", "I maintain Loophalt, an open-source security scanner, and BotView, an AI-visibility auditor — both free on GitHub."],
 ];
 
 const SELECTED_WORK = [
-  ["Qomash Wears", "A complete clothing store with product catalog, customer accounts, cart, checkout and a full admin dashboard.", "https://qomashwears.store"],
-  ["USA Attorneys", "A US attorney directory with 833 verified listings across all 50 states, search, filters and legal calculators.", "https://usaattorneys.company"],
-  ["Hakio Leads", "A lead-search platform with thousands of business leads, credits, checkout and an admin panel.", "https://frinjo.me/portfolio"],
+  ["Qomash Wears", "A complete clothing store with product catalog, customer accounts, cart, checkout and a full admin dashboard.", "https://frinjo.me/portfolio"],
+  ["USA Attorneys", "A US attorney directory with 1,131 listings across all 50 states, search, filters and legal calculators.", "https://usaattorneys.company"],
+  ["Loophalt Site Auditor", "A free website auditor that checks security, SEO, performance and compliance in one scan.", "https://frinjo.me/site-auditor"],
   ["Temp Mail", "A disposable email service with instant inboxes, built with Next.js and Cloudflare Workers.", "https://frinjo.me/portfolio"],
 ];
 
@@ -88,7 +88,7 @@ export default function AboutPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-700 mb-3">About</p>
           <h1 className="font-display text-4xl sm:text-5xl font-bold text-stone-900">About Raza — the developer behind WebStore Pro.</h1>
           <p className="mt-6 text-lg text-stone-600 leading-relaxed max-w-3xl">
-            I'm Raza, a full stack web developer and the person behind {BRAND.name}. I build complete, mobile-friendly
+            I'm Muhammad Raza Haider (Raza), a full stack web developer and the person behind {BRAND.name}. I build complete, mobile-friendly
             websites and web applications for small businesses around the world — with product
             catalogs, shopping carts, Cash on Delivery, WhatsApp ordering, JazzCash/Easypaisa
             payments and easy admin panels, all included.
@@ -100,10 +100,19 @@ export default function AboutPage() {
             at $80, one-time, and you own the domain, hosting and code outright.
           </p>
           <p className="mt-4 text-stone-600 leading-relaxed max-w-3xl">
-            Alongside client work, I build and maintain my own products: a US attorney directory with 833 listings,
-            a leads platform, a disposable email service, and 100+ free online calculators and tools on this site —
+            Alongside client work, I build and maintain my own products: a US attorney directory with 1,131 listings,
+            a disposable email service, and 100+ free online calculators and tools on this site —
             plus open-source tools like the Loophalt security scanner. That same production experience goes into
             every client website I deliver.
+          </p>
+          <p className="mt-4 text-stone-600 leading-relaxed max-w-3xl">
+            I am also the person responsible for everything published on this site — the blog,
+            the guides and the free tools. How facts are sourced, checked and corrected is set
+            out in our{" "}
+            <Link href="/editorial-policy" className="font-semibold text-orange-700 hover:text-orange-800 underline">
+              Editorial Policy
+            </Link>
+            , and you can reach me directly at {BRAND.email} or on WhatsApp.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link href="/pricing" className={btnPrimary}>

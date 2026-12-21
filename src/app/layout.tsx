@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import SiteChrome from "@/components/SiteChrome";
 import CookieConsent from "@/components/CookieConsent";
+import AdSenseScript from "@/components/AdSenseScript";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -103,12 +103,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}var __c='denied';try{if(window.localStorage.getItem('frinjo-cookie-consent')==='accepted')__c='granted';}catch(e){}gtag('consent','default',{ad_storage:__c,ad_user_data:__c,ad_personalization:__c,analytics_storage:__c,wait_for_update:500});",
           }}
         />
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9075805757065172"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
+        {/* AdSense loads via a pathname-aware component so legal/policy
+            pages (privacy, terms, editorial policy) carry no ad code. */}
+        <AdSenseScript />
         {/* Google Analytics (GA4) */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-9G9BEJS1PS" />
         <script

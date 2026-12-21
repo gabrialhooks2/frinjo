@@ -16,7 +16,7 @@ const SECTIONS: { h: string; body: string[] }[] = [
       "- Contact details you provide: name, email address, phone/WhatsApp number.",
       "- Order details: selected package, business information, and transaction references you submit.",
       "- Technical data: pages visited, device type, and approximate location — collected via standard analytics tools to improve the website.",
-      "We do not collect or store your bank/card details. Online payments are processed by third-party gateways (e.g. JazzCash, Easypaisa, Stripe, PayPal, Binance) on their own secure pages.",
+      "We do not collect or store your bank/card details. Online payments are processed by third-party gateways (e.g. JazzCash, Easypaisa, Payoneer, Binance) on their own secure pages.",
     ],
   },
   {
@@ -31,9 +31,11 @@ const SECTIONS: { h: string; body: string[] }[] = [
     ],
   },
   {
-    h: "3. Cookies",
+    h: "3. Cookies and Your Consent Choices",
     body: [
-      "Our website may use basic cookies and similar technologies to remember your preferences (such as cart contents) and to understand how visitors use the site. You can disable cookies in your browser settings, though some features may not work correctly without them.",
+      "Our website uses cookies and similar technologies to remember your preferences (such as cart contents), to understand how visitors use the site, and to display advertising that keeps our free tools free.",
+      "When you first visit, a cookie banner lets you Accept or Reject non-essential cookies. Until you accept, advertising and analytics storage stays denied (Google Consent Mode default). Rejecting does not block any tool or content on this site.",
+      "You can change your choice at any time by clearing this site's data in your browser, which makes the banner appear again, and you can also disable cookies entirely in your browser settings — though some features may not work correctly without them.",
     ],
   },
   {
@@ -60,19 +62,26 @@ const SECTIONS: { h: string; body: string[] }[] = [
     ],
   },
   {
-    h: "7. Your Rights",
+    h: "7. Who Controls Your Data and How Long We Keep It",
     body: [
-      "You may request access to, correction of, or deletion of your personal information at any time by contacting us. We will respond to reasonable requests within a reasonable timeframe.",
+      `${BRAND.name} (frinjo.me) is operated by Muhammad Raza Haider, who is responsible for the personal information described in this policy. Contact: ${BRAND.email}.`,
+      "Inquiry and order details are kept only as long as needed to deliver your project, provide support and meet legal or accounting obligations, after which they are deleted. Analytics data is retained in aggregate form by the analytics provider under its own retention settings.",
     ],
   },
   {
-    h: "8. Changes to This Policy",
+    h: "8. Your Rights",
+    body: [
+      "You may request access to, correction of, or deletion of your personal information at any time by contacting us, and you may object to or restrict certain processing where applicable law gives you that right. We will respond to reasonable requests within a reasonable timeframe.",
+    ],
+  },
+  {
+    h: "9. Changes to This Policy",
     body: [
       "We may update this Privacy Policy from time to time. The latest version will always be published on this page, with the effective date shown below.",
     ],
   },
   {
-    h: "9. Contact Us",
+    h: "10. Contact Us",
     body: [
       `If you have any questions about this Privacy Policy, contact us at ${BRAND.email} or via WhatsApp using the button on this site.`,
     ],
@@ -86,7 +95,7 @@ export default function PrivacyPage() {
         <div className="max-w-4xl mx-auto px-4">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-700 mb-3">Legal</p>
           <h1 className="font-display text-4xl sm:text-5xl font-bold text-stone-900">Privacy Policy</h1>
-          <p className="mt-4 text-stone-600">Effective date: October 1, 2026</p>
+          <p className="mt-4 text-stone-600">Effective date: December 21, 2026</p>
         </div>
       </section>
 

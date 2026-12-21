@@ -12,7 +12,7 @@ const SECTIONS: { h: string; body: string[] }[] = [
   {
     h: "1. Services",
     body: [
-      `${BRAND.name} provides web development services including business websites, full stack websites, landing pages, and related digital services as described on our Services and Pricing pages.`,
+      `${BRAND.name} (frinjo.me) is operated by Muhammad Raza Haider. ${BRAND.name} provides web development services including business websites, full stack websites, landing pages, and related digital services as described on our Services and Pricing pages.`,
       "Each package includes the features listed on the Pricing page at the time of order. Any work beyond the package scope will be quoted separately and requires your approval before we begin.",
     ],
   },
