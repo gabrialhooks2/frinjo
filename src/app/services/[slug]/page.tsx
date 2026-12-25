@@ -130,6 +130,37 @@ export default async function ServiceDetailPage({
         </div>
       </section>
 
+      {/* Process, pricing & payment */}
+      <section className="py-16 bg-white">
+        <div className="max-w-4xl mx-auto px-4">
+          <SectionHead eyebrow="How it works" title="Process, pricing and payment" center={false} />
+          <div className="space-y-4 text-stone-600 leading-relaxed">
+            <p>
+              Getting started is simple: message me on WhatsApp (+92 325 8774221) or email
+              (neilsonsmarry@gmail.com) with your business details, and I reply with questions
+              or a personal quote. Once we agree on the package and design direction, I build
+              the complete website, you review it, I make revisions, and we launch together —
+              including a short walkthrough so you can run the admin panel yourself.
+            </p>
+            <p>
+              Packages are one-time with no monthly fees: Starter $80 with 5-day delivery,
+              Business $150 with 7-day delivery, and Pro $300 with 10-day delivery. Support is
+              included after launch — 7 days on Starter, 14 days on Business and 30-day
+              priority support on Pro. You own the domain, hosting and code outright; domain
+              and hosting (around $15 a year) are paid by you directly to the provider.
+            </p>
+            <p>
+              You pay me for the build via Payoneer, Binance Pay, JazzCash or Easypaisa. Your
+              customers pay you separately through your own store: Cash on Delivery,
+              JazzCash/Easypaisa, WhatsApp ordering, or card gateways like Stripe and PayPal
+              connected to your own merchant account. I am Muhammad Raza Haider, a full stack
+              web developer working remote-first for clients worldwide — you deal directly
+              with the developer, never an account manager.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Other services */}
       <section className="py-16 bg-white">
         <div className="max-w-6xl mx-auto px-4">
