@@ -30,8 +30,6 @@ export const metadata = {
 /** Category eyebrow + highlight chips per project, derived from title. */
 function projectMeta(title: string): { category: string; chips: string[] } {
   const t = title.toLowerCase();
-  if (t.includes("qomash"))
-    return { category: "Fashion Ecommerce", chips: ["Next.js", "Turso", "Cloudinary", "Google login"] };
   if (t.includes("babli"))
     return { category: "Fashion Ecommerce", chips: ["AI chatbot", "Blog", "Newsletter", "COD"] };
   if (t.includes("temp mail"))
@@ -47,7 +45,7 @@ function projectMeta(title: string): { category: string; chips: string[] } {
 
 export default async function PortfolioPage() {
   const db = await getDb();
-  const items = (await db.prepare("SELECT * FROM portfolio_items ORDER BY id DESC").all()).map(mapPortfolioItem);
+  const items = (await db.prepare("SELECT * FROM portfolio_items WHERE LOWER(title) NOT LIKE '%qomash%' ORDER BY id DESC").all()).map(mapPortfolioItem);
   const featured = items[0];
 
   return (
