@@ -5,12 +5,12 @@ import { SectionHead, Icon, btnPrimary } from "@/components/ui";
 export const metadata = {
   title: "Web Development Services — Full Stack",
   description:
-    "Web development services: full stack and business websites, admin panels, payments (COD, JazzCash, Stripe) and WhatsApp ordering — delivered in days.",
+    "Web development services: full stack and business websites, admin panels, payments (COD, JazzCash, WhatsApp ordering) and WhatsApp ordering — delivered in days.",
   alternates: { canonical: "https://frinjo.me/services" },
   openGraph: {
     title: "Web Development Services — Full Stack | WebStore Pro",
     description:
-      "Web development services: full stack and business websites, admin panels, payments (COD, JazzCash, Stripe) and WhatsApp ordering — delivered in days.",
+      "Web development services: full stack and business websites, admin panels, payments (COD, JazzCash, WhatsApp ordering) and WhatsApp ordering — delivered in days.",
     url: "https://frinjo.me/services",
     type: "website",
     images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "WebStore Pro web development services — full stack websites" }],
@@ -19,7 +19,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "Web Development Services — Full Stack | WebStore Pro",
     description:
-      "Web development services: full stack and business websites, admin panels, payments (COD, JazzCash, Stripe) and WhatsApp ordering — delivered in days.",
+      "Web development services: full stack and business websites, admin panels, payments (COD, JazzCash, WhatsApp ordering) and WhatsApp ordering — delivered in days.",
     images: ["/og-default.jpg"],
   },
 };
@@ -81,6 +81,34 @@ export default function ServicesPage() {
           </div>
           <div className="text-center mt-10">
             <Link href="/contact" className={btnPrimary}>Start Step 1 — It's Free <Icon name="arrow" className="w-5 h-5" /></Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 bg-white">
+        <div className="max-w-4xl mx-auto px-4">
+          <SectionHead eyebrow="Packages & payment" title="What it costs, and how payment works" />
+          <div className="space-y-4 text-stone-600 leading-relaxed">
+            <p>
+              Every service above is delivered inside one of three one-time packages:
+              Starter at $80 with 5-day delivery, Business at $150 with 7-day delivery, and
+              Pro at $300 with 10-day delivery. There are no monthly fees to me, and you own
+              the domain, hosting and code outright. Domain and hosting (around $15 a year)
+              are paid by you directly to the provider, so nothing is locked to my accounts.
+            </p>
+            <p>
+              You pay me for the build via Payoneer, Binance Pay, JazzCash or Easypaisa — the
+              same methods shown at checkout on this site. That is separate from how your
+              customers pay you: your store can take Cash on Delivery, JazzCash/Easypaisa and
+              WhatsApp orders, and card gateways such as Stripe or PayPal can be connected to
+              your own merchant account so customer payments go straight to you.
+            </p>
+            <p>
+              I am Muhammad Raza Haider, a full stack web developer working remote-first and
+              serving clients worldwide with a US focus. You talk directly to me on WhatsApp
+              (+92 325 8774221) or email (neilsonsmarry@gmail.com) — no account managers, no
+              hand-offs, and every project is quoted personally before we start.
+            </p>
           </div>
         </div>
       </section>
