@@ -78,7 +78,7 @@ export const SERVICES: Service[] = [
     desc: "Complete websites and web applications built end to end — frontend, backend, database and admin panel — fast, secure and ready to grow.",
     icon: "cart",
     longDesc:
-      "One developer for the whole build — no hand-offs, no gaps. I design the frontend your customers see, build the backend and database behind it, and wire everything together: user accounts, dashboards, payments and automation. The result is a complete web application that runs your business, not just a brochure.",
+      "One developer for the whole build — no hand-offs, no gaps. I design the frontend your customers see, build the backend and database behind it, and wire everything together: user accounts, dashboards, payments and automation. The result is a complete web application that runs your business, not just a brochure. Every build includes mobile-first design, secure login, search-engine-friendly structure and a walkthrough so you can run the admin panel yourself from day one. Packages run from $80 (Starter, 5-day delivery) to $300 (Pro, 10-day delivery), quoted personally before we start.",
     features: [
       "Custom frontend — fast, modern, mobile-first",
       "Backend APIs and database built around your data",
@@ -95,7 +95,7 @@ export const SERVICES: Service[] = [
     desc: "Professional company website with services, portfolio, contact forms and everything your brand needs online.",
     icon: "globe",
     longDesc:
-      "A polished, professional website that makes your business look established and trustworthy. Showcase your services, past work and customer reviews — and turn visitors into inquiries with smart contact forms and WhatsApp chat.",
+      "A polished, professional website that makes your business look established and trustworthy. Showcase your services, past work and customer reviews — and turn visitors into inquiries with smart contact forms and WhatsApp chat. It includes your services, past work, contact details and clear calls to action on every page, so a visitor always knows the next step. Starter packages start at $80 with 5-day delivery, and you own the domain, hosting and code outright.",
     features: [
       "Stunning homepage that tells your story",
       "Services section with detail pages",
@@ -112,7 +112,7 @@ export const SERVICES: Service[] = [
     desc: "Easy dashboard to add products, update prices and track orders yourself — no coding knowledge required.",
     icon: "dashboard",
     longDesc:
-      "You stay in full control after launch. The admin panel is your website's back office — add new products, change prices, mark orders as delivered and update your portfolio, all from a simple dashboard. No developer needed, no coding at all.",
+      "You stay in full control after launch. The admin panel is your website's back office — add new products, change prices, mark orders as delivered and update your portfolio, all from a simple dashboard. No developer needed, no coding at all. Orders, inquiries and content live in one place, with simple login that works on your phone. I include a short walkthrough at launch and support after delivery — 7 days on Starter, 14 on Business and 30-day priority support on Pro.",
     features: [
       "Add, edit and delete products in seconds",
       "Update prices and stock instantly",
@@ -129,7 +129,7 @@ export const SERVICES: Service[] = [
     desc: "Stripe, PayPal, JazzCash and more — accept online payments securely with your own merchant account.",
     icon: "card",
     longDesc:
-      "Let customers pay you online, not just Cash on Delivery. I integrate trusted payment gateways into your checkout — cards, bank transfers and mobile wallets — all connected to YOUR merchant account, so every rupee goes straight to you.",
+      "Let customers pay you online, not just Cash on Delivery. I integrate trusted payment gateways into your checkout — cards, bank transfers and mobile wallets — all connected to YOUR merchant account, so every rupee goes straight to you. To be clear about who gets paid how: gateway payments from your customers go to your own merchant account, while you pay me for the build via Payoneer, Binance Pay, JazzCash or Easypaisa. Payment status is tracked against each order in your admin panel.",
     features: [
       "Stripe and PayPal for international cards",
       "JazzCash / Easypaisa for local customers",
@@ -146,7 +146,7 @@ export const SERVICES: Service[] = [
     desc: "Let customers order directly through WhatsApp with one tap — perfect for small businesses and local shops.",
     icon: "chat",
     longDesc:
-      "Most of your customers are already on WhatsApp — so let them order there. One tap on your website opens a chat with their cart or inquiry pre-written. You confirm the order in chat and deliver. Simple, personal, and it converts.",
+      "Most of your customers are already on WhatsApp — so let them order there. One tap on your website opens a chat with their cart or inquiry pre-written. You confirm the order in chat and deliver. Simple, personal, and it converts. It works alongside Cash on Delivery and online payments, and needs no app or signup from your customers. WhatsApp ordering is included from the Business package ($150, 7-day delivery) upward.",
     features: [
       "One-tap WhatsApp order button",
       "Cart details sent straight to your chat",
@@ -163,7 +163,7 @@ export const SERVICES: Service[] = [
     desc: "Search-friendly structure, fast loading and proper meta tags so customers can actually find you on Google.",
     icon: "search",
     longDesc:
-      "A beautiful website is useless if nobody finds it. Every site I build comes with SEO fundamentals baked in — clean structure Google understands, lightning-fast loading, and proper titles and descriptions on every page so you start ranking from day one.",
+      "A beautiful website is useless if nobody finds it. Every site I build comes with SEO fundamentals baked in — clean structure Google understands, lightning-fast loading, and proper titles and descriptions on every page so you start ranking from day one. That means clean URLs, proper headings, meta titles and descriptions, a sitemap and social sharing previews on every page. SEO basics are included in the Pro package ($300) and the structure is search-friendly on every build.",
     features: [
       "SEO-friendly page structure and URLs",
       "Fast loading for better rankings",
@@ -191,11 +191,19 @@ export const FAQS = [
   },
   {
     q: "Which payment methods are supported?",
-    a: "Cash on Delivery, JazzCash, Stripe, PayPal and WhatsApp ordering. Online gateways use your own merchant account, so the money goes straight to you.",
+    a: "Two different things: you pay me for the website via Payoneer, Binance Pay, JazzCash or Easypaisa. Your customers pay you through your own store — Cash on Delivery, JazzCash/Easypaisa, WhatsApp ordering, or card gateways like Stripe and PayPal connected to your own merchant account, so the money goes straight to you.",
   },
   {
     q: "Will my website work on mobile phones?",
     a: "Yes — every website is fully mobile responsive and tested on phones, tablets and desktops.",
+  },
+  {
+    q: "How do I pay you for the website?",
+    a: "Payoneer, Binance Pay, JazzCash or Easypaisa — the same methods shown at checkout on this site. Packages are one-time: Starter $80, Business $150 and Pro $300, with delivery in 5, 7 and 10 days. Domain and hosting (around $15/year) are paid by you directly to the provider, so everything stays in your name.",
+  },
+  {
+    q: "Who builds my website and who do I talk to?",
+    a: "Muhammad Raza Haider, the full stack web developer behind WebStore Pro. There are no account managers or hand-offs: you talk directly to the developer on WhatsApp (+92 325 8774221) or email (neilsonsmarry@gmail.com), from the first quote to launch and support.",
   },
   {
     q: "What do you need from me to start?",
