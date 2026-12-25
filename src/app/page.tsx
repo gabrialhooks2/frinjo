@@ -15,7 +15,7 @@ export const metadata = {
 // Types of websites — real-website-style images in /public/images/website-types/.
 const WEBSITE_TYPES = [
   { img: "01-business", title: "Business / Corporate Website", text: "A professional home for your company that turns visitors into enquiries — and you can update pages, services and offers yourself, anytime, from your admin panel." },
-  { img: "02-ecommerce", title: "E-commerce Store", text: "Sell around the clock with your own online store — manage products, orders and payments from one simple admin panel. Built like the Qomash Wears store." },
+  { img: "02-ecommerce", title: "E-commerce Store", text: "Sell around the clock with your own online store — manage products, orders and payments from one simple admin panel. Complete with catalog, cart, Cash on Delivery and WhatsApp ordering." },
   { img: "03-portfolio", title: "Portfolio Website", text: "Show your best work beautifully and turn admirers into paying clients — your projects, presented like a professional, not a social media feed." },
   { img: "04-blog", title: "Blog / Magazine", text: "Publish articles that bring you free Google traffic every day — write and post new content yourself in minutes from your admin panel, no developer needed." },
   { img: "05-landing", title: "Landing Page", text: "One focused page that turns ad clicks into calls, orders and sign-ups — fast, sharp and built for a single goal, like the Kinoki product page." },
@@ -68,7 +68,7 @@ function BrowserMock({ title, hue }: { title: string; hue: string }) {
 
 export default async function HomePage() {
   const db = await getDb();
-  const portfolio = (await db.prepare("SELECT * FROM portfolio_items ORDER BY id DESC LIMIT 3").all()).map(mapPortfolioItem);
+  const portfolio = (await db.prepare("SELECT * FROM portfolio_items WHERE LOWER(title) NOT LIKE '%qomash%' ORDER BY id DESC LIMIT 3").all()).map(mapPortfolioItem);
   const waHref = `https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent("Hi! I want a website for my business.")}`;
 
   const faqJsonLd = {
