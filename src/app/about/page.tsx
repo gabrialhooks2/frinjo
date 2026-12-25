@@ -65,7 +65,7 @@ const STACK = [
 ];
 
 const SELECTED_WORK = [
-  ["Qomash Wears", "A complete clothing store with product catalog, customer accounts, cart, checkout and a full admin dashboard.", "https://frinjo.me/portfolio"],
+  ["Mughal Academy", "A live online academy with courses, student accounts, a prompt library and a blog, built and maintained end to end.", "https://www.mughalacademy.me"],
   ["USA Attorneys", "A US attorney directory with 1,131 listings across all 50 states, search, filters and legal calculators.", "https://usaattorneys.company"],
   ["Loophalt Site Auditor", "A free website auditor that checks security, SEO, performance and compliance in one scan.", "https://frinjo.me/site-auditor"],
   ["Temp Mail", "A disposable email service with instant inboxes, built with Next.js and Cloudflare Workers.", "https://frinjo.me/portfolio"],
