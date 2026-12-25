@@ -132,6 +132,43 @@ export default function ContactPage() {
           </aside>
         </div>
       </section>
+      <section className="py-14 bg-white">
+        <div className="max-w-4xl mx-auto px-4">
+          <h2 className="font-display text-3xl font-bold text-stone-900 mb-6">Packages, services and payment</h2>
+          <div className="space-y-4 text-stone-600 leading-relaxed">
+            <p>
+              WebStore Pro is a full stack web development service run by Muhammad Raza
+              Haider, working remote-first and serving clients worldwide with a US focus.
+              Services cover complete business websites, online stores with admin panel,
+              shopping cart, Cash on Delivery and WhatsApp ordering, payment integration,
+              and SEO basics — designed, built and launched end to end by one developer.
+            </p>
+            <p>
+              Packages are one-time with no monthly fees: Starter $80 with 5-day delivery
+              (5 pages, up to 20 products), Business $150 with 7-day delivery (8 pages, up
+              to 100 products, admin panel and WhatsApp ordering), and Pro $300 with 10-day
+              delivery (12 pages, payment gateway integration, custom banners and SEO
+              basics). Support is included after launch: 7 days on Starter, 14 days on
+              Business and 30-day priority support on Pro. You own the domain, hosting and
+              code outright; domain and hosting (around $15 a year) are paid by you directly
+              to the provider.
+            </p>
+            <p>
+              You pay for the build via Payoneer, Binance Pay, JazzCash or Easypaisa — the
+              same methods shown at checkout on this site. Your customers pay you separately
+              through your own store: Cash on Delivery, JazzCash/Easypaisa, WhatsApp
+              ordering, or card gateways such as Stripe and PayPal connected to your own
+              merchant account, so customer money goes straight to you.
+            </p>
+            <p>
+              To start, send your business name, what you sell, and any logo, product list or
+              photos you already have. Reach me on WhatsApp at +92 325 8774221 or by email at
+              neilsonsmarry@gmail.com. I usually reply within a few hours, quote every project
+              personally before we start, and there is no advance needed just to talk.
+            </p>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
