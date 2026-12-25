@@ -84,6 +84,34 @@ export default function PricingPage() {
 
       <section className="py-16 bg-white">
         <div className="max-w-3xl mx-auto px-4">
+          <SectionHead eyebrow="Payment" title="How payment works" />
+          <div className="space-y-4 text-stone-600 leading-relaxed">
+            <p>
+              You pay me for the website via Payoneer, Binance Pay, JazzCash or Easypaisa —
+              the same methods shown at checkout on this site. Packages are one-time:
+              Starter $80 (5-day delivery), Business $150 (7-day delivery) and Pro $300
+              (10-day delivery), with support included after launch. Domain and hosting
+              (around $15 a year) are paid by you directly to the provider, so the site,
+              domain and code are 100% yours.
+            </p>
+            <p>
+              That is separate from how your customers pay you. Your store can accept Cash on
+              Delivery, JazzCash/Easypaisa and WhatsApp orders, and card gateways such as
+              Stripe or PayPal can be connected to your own merchant account so customer
+              payments go straight to you, tracked against each order in your admin panel.
+            </p>
+            <p>
+              Every project is quoted personally by Muhammad Raza Haider, the full stack web
+              developer behind WebStore Pro, before we start — message me on WhatsApp
+              (+92 325 8774221) or email (neilsonsmarry@gmail.com) and I will confirm the
+              right package for your business with no hidden costs.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 bg-stone-50">
+        <div className="max-w-3xl mx-auto px-4">
           <SectionHead eyebrow="FAQ" title="Pricing questions" />
           <div className="space-y-4">
             {FAQS.slice(0, 4).map((f) => (
