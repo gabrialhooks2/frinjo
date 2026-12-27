@@ -10,7 +10,7 @@ import { REPO_POSTS } from "@/lib/repo-posts";
 // ISR: prerender known slugs at build; new slugs render once on demand and
 // are then cached, revalidating at most hourly (admin posts appear without
 // a redeploy).
-export const revalidate = 3600;
+export const revalidate = 86400; // 24h — admin publish triggers on-demand revalidation
 
 export async function generateStaticParams() {
   const slugs = new Set(REPO_POSTS.map((p) => p.slug));

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb, mapPortfolioItem, nowIso } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -29,5 +30,7 @@ export async function POST(req: NextRequest) {
     String(link || "").trim().slice(0, 500),
     nowIso()
   );
+  revalidatePath("/");
+  revalidatePath("/portfolio");
   return NextResponse.json({ ok: true, id: lastInsertRowid });
 }

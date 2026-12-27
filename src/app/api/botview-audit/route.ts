@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runAudit } from "@/lib/botview-audit";
+import { auditCacheGet, auditCacheSet } from "@/lib/audit-cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,8 +31,14 @@ export async function GET(req: NextRequest) {
   if (!url) {
     return NextResponse.json({ error: "Missing ?url= parameter." }, { status: 400 });
   }
+  const cacheKey = `botview-audit:${url.trim().toLowerCase()}`;
+  const cached = auditCacheGet<Record<string, unknown>>(cacheKey);
+  if (cached) {
+    return NextResponse.json(cached, { headers: { "Cache-Control": "no-store" } });
+  }
   try {
     const result = await runAudit(url);
+    if (!result.error) auditCacheSet(cacheKey, result);
     return NextResponse.json(result, {
       status: result.error ? 422 : 200,
       headers: { "Cache-Control": "no-store" },

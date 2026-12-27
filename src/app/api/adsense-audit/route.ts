@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runAdsenseAudit } from "@/lib/adsense-audit";
+import { auditCacheGet, auditCacheSet } from "@/lib/audit-cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,7 +37,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing url." }, { status: 400 });
   }
 
+  const cacheKey = `adsense-audit:${body.url.trim().toLowerCase()}`;
+  const cached = auditCacheGet<Record<string, unknown>>(cacheKey);
+  if (cached) {
+    return NextResponse.json(cached, { headers: { "Cache-Control": "no-store" } });
+  }
   const result = await runAdsenseAudit(body.url);
+  if (!("error" in result)) auditCacheSet(cacheKey, result);
   if ("error" in result) {
     return NextResponse.json(result, { status: 422, headers: { "Cache-Control": "no-store" } });
   }

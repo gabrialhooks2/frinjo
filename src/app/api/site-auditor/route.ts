@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { lookup } from "dns/promises";
+import { auditCacheGet, auditCacheSet } from "@/lib/audit-cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -161,6 +162,12 @@ export async function GET(req: NextRequest) {
   }
   if (!["http:", "https:"].includes(target.protocol) || !(await assertPublicHost(target.hostname))) {
     return NextResponse.json({ error: "Only public websites can be scanned." }, { status: 400 });
+  }
+
+  const cacheKey = `site-auditor:${target.toString()}`;
+  const cached = auditCacheGet<Record<string, unknown>>(cacheKey);
+  if (cached) {
+    return NextResponse.json(cached, { headers: { "Cache-Control": "no-store" } });
   }
 
   const started = Date.now();
@@ -567,8 +574,7 @@ export async function GET(req: NextRequest) {
   const order = { critical: 0, warning: 1, good: 2 };
   findings.sort((a, b) => order[a.severity] - order[b.severity]);
 
-  return NextResponse.json(
-    {
+  const payload = {
       reachable: true,
       scannedUrl: current,
       host: finalUrl.hostname,
@@ -604,7 +610,7 @@ export async function GET(req: NextRequest) {
       tech,
       findings,
       scannedAt: new Date().toISOString(),
-    },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+  };
+  auditCacheSet(cacheKey, payload);
+  return NextResponse.json(payload, { headers: { "Cache-Control": "no-store" } });
 }

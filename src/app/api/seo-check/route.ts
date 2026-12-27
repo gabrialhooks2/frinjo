@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runSeoCheck, SEO_TOOL_IDS, type SeoToolId } from "@/lib/seo-tools";
+import { auditCacheGet, auditCacheSet } from "@/lib/audit-cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,8 +40,14 @@ export async function GET(req: NextRequest) {
   if (tool !== "brief" && !url) {
     return NextResponse.json({ error: "Missing ?url= parameter." }, { status: 400 });
   }
+  const cacheKey = `seo-check:${tool}|${url}|${url2}|${keyword}`;
+  const cached = auditCacheGet<Record<string, unknown>>(cacheKey);
+  if (cached) {
+    return NextResponse.json(cached, { headers: { "Cache-Control": "no-store" } });
+  }
   try {
     const result = await runSeoCheck(tool, { url, url2, keyword });
+    if (!result.error) auditCacheSet(cacheKey, result);
     return NextResponse.json(result, {
       status: result.error ? 422 : 200,
       headers: { "Cache-Control": "no-store" },

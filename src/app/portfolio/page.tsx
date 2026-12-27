@@ -3,7 +3,7 @@ import { getDb, mapPortfolioItem } from "@/lib/db";
 import { Icon, btnPrimary, btnOutline } from "@/components/ui";
 
 // ISR: portfolio items come from the DB — re-render at most hourly.
-export const revalidate = 3600;
+export const revalidate = 86400; // 24h — admin publish triggers on-demand revalidation
 
 export const metadata = {
   title: "Portfolio — Websites I've Built",

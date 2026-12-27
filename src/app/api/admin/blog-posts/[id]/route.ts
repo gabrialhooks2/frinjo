@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb, mapBlogPost } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { slugify, uniqueBlogSlug } from "@/lib/slug";
+import { revalidatePath } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     st,
     Number(id)
   );
+  revalidatePath("/");
+  revalidatePath("/blog");
+  revalidatePath(`/blog/${slug}`);
+  if (existing.slug !== slug) revalidatePath(`/blog/${existing.slug}`);
+  revalidatePath("/sitemap.xml");
   return NextResponse.json({ ok: true, slug });
 }
 
@@ -50,7 +56,13 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const { error } = await requireAdmin();
   if (error) return error;
   const { id } = await params;
-  const { changes } = await (await getDb()).prepare("DELETE FROM blog_posts WHERE id = ?").run(Number(id));
+  const db = await getDb();
+  const existing = await db.prepare("SELECT slug FROM blog_posts WHERE id = ?").get(Number(id)) as { slug: string } | undefined;
+  const { changes } = await db.prepare("DELETE FROM blog_posts WHERE id = ?").run(Number(id));
   if (!changes) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  revalidatePath("/");
+  revalidatePath("/blog");
+  if (existing?.slug) revalidatePath(`/blog/${existing.slug}`);
+  revalidatePath("/sitemap.xml");
   return NextResponse.json({ ok: true });
 }

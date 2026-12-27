@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     Number(id)
   );
   if (!changes) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  revalidatePath("/");
+  revalidatePath("/portfolio");
   return NextResponse.json({ ok: true });
 }
 
@@ -33,5 +36,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const { id } = await params;
   const { changes } = await (await getDb()).prepare("DELETE FROM portfolio_items WHERE id = ?").run(Number(id));
   if (!changes) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  revalidatePath("/");
+  revalidatePath("/portfolio");
   return NextResponse.json({ ok: true });
 }

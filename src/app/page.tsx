@@ -6,7 +6,7 @@ import PricingCards from "@/components/PricingCards";
 
 // ISR: portfolio comes from the DB — re-render at most hourly
 // instead of on every request.
-export const revalidate = 3600;
+export const revalidate = 86400; // 24h — admin publish triggers on-demand revalidation
 
 export const metadata = {
   alternates: { canonical: "https://frinjo.me" },

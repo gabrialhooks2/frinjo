@@ -6,7 +6,7 @@ import { REPO_POSTS } from "@/lib/repo-posts";
 const SITE_URL = "https://frinjo.me";
 
 // ISR: sitemap reads blog slugs from the DB — regenerate at most hourly.
-export const revalidate = 3600;
+export const revalidate = 86400; // 24h — admin publish triggers on-demand revalidation
 
 /** Hreflang clusters for pages with true language equivalents (mirrors the
  *  alternates.languages metadata on those pages). */

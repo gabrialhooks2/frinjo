@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auditCacheGet, auditCacheSet } from "@/lib/audit-cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -191,6 +192,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const cacheKey = `low-value-audit:${target.toString()}`;
+  const cached = auditCacheGet<Record<string, unknown>>(cacheKey);
+  if (cached) {
+    return NextResponse.json(cached, { headers: { "Cache-Control": "no-store" } });
+  }
+
   let res: Response;
   try {
     res = await fetch(target.toString(), {
@@ -278,8 +285,7 @@ export async function POST(req: NextRequest) {
     /\bfaq\b/i.test(text) ||
     questionHeadings >= 2;
 
-  return NextResponse.json(
-    {
+  const payload = {
       url: target.toString(),
       finalUrl: finalUrl.toString(),
       status: res.status,
@@ -297,7 +303,7 @@ export async function POST(req: NextRequest) {
       },
       text: text.slice(0, TEXT_CAP),
       html: normalizeHtmlForScorer(html, finalUrl),
-    },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+  };
+  auditCacheSet(cacheKey, payload);
+  return NextResponse.json(payload, { headers: { "Cache-Control": "no-store" } });
 }
