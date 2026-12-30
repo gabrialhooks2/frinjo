@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Issue = { id: string; name: string; sev: string; cat: string; fix: string; pages: string[] };
 type PageSum = { url: string; status: number; ms: number; bytes: number; title: string; words: number; score: number; failed: string[]; internalLinks: number; externalLinks: number; images: number; imagesNoAlt: number; schemaTypes: string[]; indexable: boolean };
@@ -44,6 +44,45 @@ export default function SiteAuditor() {
   const [query, setQuery] = useState("");
   const [snippetTitle, setSnippetTitle] = useState("");
   const [snippetDesc, setSnippetDesc] = useState("");
+  const [gsc, setGsc] = useState<any>({ configured: null, connected: false });
+  const [gscProps, setGscProps] = useState<any[]>([]);
+  const [gscProperty, setGscProperty] = useState("");
+  const [gscData, setGscData] = useState<any>(null);
+  const [gscMsg, setGscMsg] = useState("");
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("gsc");
+    if (q === "connected") setGscMsg("Google Search Console connected. Choose your property below.");
+    else if (q === "denied") setGscMsg("Google connection was cancelled.");
+    else if (q === "error") setGscMsg("Google connection failed. The Search Console API and redirect URI may still need setup in Google Cloud Console.");
+    fetch("/api/site-auditor/gsc?action=status").then((r) => r.json()).then(setGsc).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!gsc.connected) return;
+    fetch("/api/site-auditor/gsc?action=properties").then((r) => r.json()).then((d) => {
+      if (d.properties) {
+        setGscProps(d.properties);
+        const host = report?.host || "";
+        const match = d.properties.find((x: any) => x.siteUrl.includes(host));
+        if (match) setGscProperty(match.siteUrl);
+      } else if (d.error) setGscMsg(d.error);
+    }).catch(() => setGscMsg("Could not load Search Console properties."));
+  }, [gsc.connected, report?.host]);
+
+  async function loadGscData(property: string) {
+    setGscProperty(property); setGscData(null); setGscMsg("");
+    if (!property) return;
+    const r = await fetch(`/api/site-auditor/gsc?action=data&property=${encodeURIComponent(property)}`);
+    const d = await r.json();
+    if (d.error) setGscMsg(d.error); else setGscData(d);
+  }
+
+  async function disconnectGsc() {
+    await fetch("/api/site-auditor/gsc?action=disconnect");
+    setGsc({ ...gsc, connected: false }); setGscProps([]); setGscData(null); setGscProperty("");
+    setGscMsg("Disconnected from Google Search Console.");
+  }
 
   async function scan(e?: React.FormEvent) {
     e?.preventDefault();
@@ -90,6 +129,8 @@ export default function SiteAuditor() {
       </form>
       {loading && <p className="mt-3 text-center text-sm text-slate-500">Crawling up to 1,000 pages and running {report?.checksRun || 80}+ checks per page — this can take up to a minute.</p>}
       {error && <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">{error}</div>}
+      <GscPanel gsc={gsc} props={gscProps} property={gscProperty} data={gscData} msg={gscMsg}
+        onProperty={loadGscData} onDisconnect={disconnectGsc} report={report} />
 
       {report && (
         <div className="mt-6">
@@ -103,7 +144,7 @@ export default function SiteAuditor() {
           </div>
           <p className="mt-3 text-sm text-slate-500">Live scan of <span className="font-semibold text-blue-700">{report.scannedUrl}</span> · {report.crawled.total} pages crawled (crawls up to 1,000 pages per scan{report.crawlComplete === false ? " — time limit reached, partial crawl" : ""}) · {report.checksRun} site checks per page · {new Date(report.scannedAt).toLocaleString()}</p>
 
-          {tab === "overview" && <Overview report={report} goDeep={() => { setTab("deep"); if (!deep) runDeep(report.scannedUrl); }} setTab={setTab} />}
+          {tab === "overview" && <Overview report={report} gscData={gscData} goDeep={() => { setTab("deep"); if (!deep) runDeep(report.scannedUrl); }} setTab={setTab} />}
           {tab === "deep" && (
             <DeepDive report={report} deep={deep} deepUrl={deepUrl} setDeepUrl={setDeepUrl} runDeep={runDeep} loading={deepLoading}
               section={section} setSection={setSection} snippetTitle={snippetTitle} setSnippetTitle={setSnippetTitle}
@@ -126,12 +167,16 @@ export default function SiteAuditor() {
           )}
           {tab === "pages" && (
             <Panel title={`Crawled Pages (${report.crawled.total})`} search={query} setSearch={setQuery}>
-              <Table head={["Page", "Status", "Score", "Words", "Links", "Images", "Issues"]}
-                rows={filtered(report.pages, ["url", "title"]).map((p: PageSum) => [
+              <Table head={["Page", "Status", "Score", "Words", "Links", "Images", "Issues", ...(gscData ? ["GSC clicks (28d)", "GSC impressions"] : [])]}
+                rows={filtered(report.pages, ["url", "title"]).map((p: PageSum) => {
+                  const g = gscData?.topPages?.find((x: any) => x.page.replace(/\/$/, "") === p.url.replace(/\/$/, ""));
+                  return [
                   <span key="u"><span className="block max-w-md truncate font-medium text-blue-700">{p.url}</span><span className="block max-w-md truncate text-xs text-slate-400">{p.title || "No title"}</span></span>,
                   p.status, <b key="s" style={{ color: scoreColor(p.score) }}>{p.score}</b>, p.words,
                   `${p.internalLinks} in / ${p.externalLinks} out`, p.images, p.failed.length,
-                ])} />
+                  ...(gscData ? [g ? g.clicks.toLocaleString() : "—", g ? g.impressions.toLocaleString() : "—"] : []),
+                  ];
+                })} />
               {report.brokenPages.length > 0 && <p className="mt-3 text-sm text-red-700">Broken: {report.brokenPages.map((b: any) => `${b.url} (${b.status || "no response"})`).join("; ")}</p>}
             </Panel>
           )}
@@ -185,7 +230,7 @@ function Table({ head, rows }: { head: string[]; rows: any[][] }) {
   );
 }
 
-function Overview({ report, goDeep, setTab }: any) {
+function Overview({ report, gscData, goDeep, setTab }: any) {
   const home = report.pages[0];
   return (
     <div className="mt-4 space-y-4">
@@ -199,6 +244,7 @@ function Overview({ report, goDeep, setTab }: any) {
         </div>
       </div>
 
+      <TrafficValue report={report} gscData={gscData} />
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="font-bold text-slate-900">Site Health</h3>
@@ -464,5 +510,112 @@ function SectionBody({ deep, report, section, snippetTitle, setSnippetTitle, sni
         ["Thin content", deep.page.words < 300 ? "Yes — under 300 words" : "No"]]} />
       <p className="mt-3 text-sm text-slate-500">Duplicate title/description across the crawl: {report.site.duplicateTitles} / {report.site.duplicateDescriptions} pages.</p>
     </Card>
+  );
+}
+
+// ---- Google Search Console panel + traffic value estimate ----
+
+// Rough average Ads CPC (USD) by topic, used only for the estimate.
+// Real CPC varies by country, keyword and competition — hence the range.
+const CPC_TOPICS: [RegExp, number, string][] = [
+  [/lawyer|attorney|legal|law firm|injury|settlement/i, 12, "legal"],
+  [/loan|mortgage|insurance|credit|finance|bank|invest|tax/i, 8, "finance"],
+  [/doctor|clinic|health|medical|dental|therapy/i, 6, "health"],
+  [/software|saas|hosting|vpn|seo|marketing|agency|developer|web design/i, 5, "tech/services"],
+  [/buy|shop|price|store|product|shoes|clothing/i, 1.5, "e-commerce"],
+  [/course|learn|school|academy|training|tutorial/i, 2, "education"],
+  [/hotel|flight|travel|tour|rent/i, 2.5, "travel/local"],
+];
+function estimateCpc(text: string): { cpc: number; topic: string } {
+  for (const [re, cpc, topic] of CPC_TOPICS) if (re.test(text)) return { cpc, topic };
+  return { cpc: 1.2, topic: "general" };
+}
+const money = (n: number) => "$" + Math.round(n).toLocaleString();
+
+function TrafficValue({ report, gscData }: any) {
+  let visits: number, basis: string, confidence: string, cpcText: string;
+  if (gscData?.totals) {
+    visits = Math.round((gscData.totals.clicks / 28) * 30);
+    basis = `your real Search Console clicks (${gscData.totals.clicks.toLocaleString()} clicks in the last 28 days, scaled to a month)`;
+    confidence = "based on real clicks";
+    cpcText = (gscData.topQueries || []).map((q: any) => q.query).join(" ") + " " + report.host;
+  } else {
+    const indexable = report.pages.filter((p: PageSum) => p.indexable && p.status === 200).length;
+    visits = Math.round(indexable * 8 * (report.health / 100));
+    basis = `crawl data only (${indexable} indexable pages × a rough 8 visits/page/month, adjusted by site health ${report.health}%)`;
+    confidence = "rough guess — connect Search Console for a click-based estimate";
+    cpcText = report.host + " " + report.pages.slice(0, 20).map((p: PageSum) => p.title).join(" ");
+  }
+  const { cpc, topic } = estimateCpc(cpcText);
+  const mid = visits * cpc;
+  return (
+    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h3 className="font-bold text-slate-900">Organic Traffic Value <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">ESTIMATE</span></h3>
+      <div className="mt-2 flex flex-wrap items-end gap-x-3">
+        <span className="text-4xl font-extrabold text-slate-900">{money(mid * 0.5)} – {money(mid * 2)}</span>
+        <span className="pb-1 text-sm text-slate-500">per month, equivalent Ads spend</span>
+      </div>
+      <p className="mt-2 text-sm text-slate-600">
+        Method: estimated organic visits (<b>{visits.toLocaleString()}/month</b>, from {basis}) × an average Ads cost-per-click
+        of about <b>${cpc.toFixed(2)}</b> for {topic} topics. Shown as a wide range because real CPC varies by country and keyword.
+      </p>
+      <p className="mt-1 text-xs text-slate-400">This is an estimate of what the same traffic might cost in Google Ads — not the value of the website, not revenue, and not a guaranteed figure. Confidence: {confidence}.</p>
+    </div>
+  );
+}
+
+function GscPanel({ gsc, props, property, data, msg, onProperty, onDisconnect, report }: any) {
+  return (
+    <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-bold text-slate-900">Google Search Console</h2>
+          <p className="text-sm text-slate-500">Connect read-only to see real clicks, impressions, queries and index status next to your audit. We never write to your Search Console.</p>
+        </div>
+        {!gsc.connected && (
+          gsc.configured === false
+            ? <span className="rounded-xl bg-slate-100 px-5 py-2.5 font-semibold text-slate-500">Connection setup pending</span>
+            : <a href="/api/site-auditor/gsc?action=connect" className="rounded-xl bg-blue-600 px-5 py-2.5 font-bold text-white hover:bg-blue-700">Connect Google Search Console</a>
+        )}
+        {gsc.connected && <button onClick={onDisconnect} className="rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50">Disconnect</button>}
+      </div>
+      {msg && <p className="mt-3 rounded-xl bg-blue-50 p-3 text-sm text-blue-900">{msg}</p>}
+      {gsc.connected && (
+        <div className="mt-3">
+          <label className="text-sm font-semibold text-slate-700">Property: </label>
+          <select value={property} onChange={(e) => onProperty(e.target.value)} className="ml-1 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900">
+            <option value="">Choose your site…</option>
+            {props.map((p: any) => <option key={p.siteUrl} value={p.siteUrl}>{p.siteUrl}</option>)}
+          </select>
+          {props.length === 0 && <p className="mt-2 text-sm text-slate-500">Loading properties… if none appear, this Google account may have no verified Search Console properties.</p>}
+        </div>
+      )}
+      {data && (
+        <div className="mt-4">
+          <p className="text-sm text-slate-500">Last 28 days ({data.startDate} to {data.endDate}) for <b className="text-slate-800">{data.property}</b></p>
+          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[["Clicks", data.totals.clicks.toLocaleString()], ["Impressions", data.totals.impressions.toLocaleString()],
+              ["Average CTR", `${(data.totals.ctr * 100).toFixed(1)}%`], ["Average position", data.totals.position ? data.totals.position.toFixed(1) : "—"]].map(([label, v]: any) => (
+              <div key={label} className="rounded-2xl bg-slate-50 p-4 text-center">
+                <div className="text-2xl font-extrabold text-slate-900">{v}</div><div className="text-sm text-slate-500">{label}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div>
+              <h3 className="mb-2 font-bold text-slate-900">Top queries</h3>
+              <Table head={["Query", "Clicks", "Impr.", "Pos."]}
+                rows={data.topQueries.slice(0, 15).map((q: any) => [<span key="q" className="block max-w-[220px] truncate">{q.query}</span>, q.clicks.toLocaleString(), q.impressions.toLocaleString(), q.position.toFixed(1)])} />
+            </div>
+            <div>
+              <h3 className="mb-2 font-bold text-slate-900">Top pages</h3>
+              <Table head={["Page", "Clicks", "Impr.", "Pos."]}
+                rows={data.topPages.slice(0, 15).map((p: any) => [<span key="p" className="block max-w-[220px] truncate text-blue-700">{p.page}</span>, p.clicks.toLocaleString(), p.impressions.toLocaleString(), p.position.toFixed(1)])} />
+            </div>
+          </div>
+          {report && <p className="mt-3 text-xs text-slate-400">Crawled pages now show their Search Console clicks/impressions in the PAGES tab. Index coverage per page uses Google's quota-limited URL Inspection API (up to 5 pages per check).</p>}
+        </div>
+      )}
+    </div>
   );
 }
