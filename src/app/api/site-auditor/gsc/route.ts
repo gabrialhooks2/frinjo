@@ -146,6 +146,20 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ properties });
     }
 
+    if (action === "summary") {
+      // Totals only (last 28 days) — used for the imported-sites list.
+      const property = req.nextUrl.searchParams.get("property") || "";
+      if (!property) return NextResponse.json({ error: "Choose a Search Console property first." }, { status: 400 });
+      const end = new Date(Date.now() - 2 * 864e5);
+      const start = new Date(end.getTime() - 27 * 864e5);
+      const d = await gsc(token, `/sites/${encodeURIComponent(property)}/searchAnalytics/query`, {
+        method: "POST",
+        body: JSON.stringify({ startDate: fmtDate(start), endDate: fmtDate(end), dimensions: [] }),
+      });
+      const t = d.rows?.[0] || { clicks: 0, impressions: 0, ctr: 0, position: 0 };
+      return NextResponse.json({ property, totals: { clicks: t.clicks, impressions: t.impressions, ctr: t.ctr, position: t.position } });
+    }
+
     if (action === "data") {
       const property = req.nextUrl.searchParams.get("property") || "";
       if (!property) return NextResponse.json({ error: "Choose a Search Console property first." }, { status: 400 });

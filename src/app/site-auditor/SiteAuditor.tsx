@@ -49,6 +49,48 @@ export default function SiteAuditor() {
   const [gscProperty, setGscProperty] = useState("");
   const [gscData, setGscData] = useState<any>(null);
   const [gscMsg, setGscMsg] = useState("");
+  // Imported GSC sites (Ahrefs-style). Saved in this browser only — the
+  // auditor has no user accounts, so the list lives in localStorage.
+  // Disconnecting Google keeps the list, but summaries and GSC data need
+  // a reconnect. The token itself stays in the encrypted httpOnly cookie.
+  const [imported, setImported] = useState<any[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [summaries, setSummaries] = useState<Record<string, any>>({});
+
+  useEffect(() => {
+    try { setImported(JSON.parse(localStorage.getItem("gsc_imported_sites") || "[]")); } catch {}
+  }, []);
+  function saveImported(list: any[]) {
+    setImported(list);
+    try { localStorage.setItem("gsc_imported_sites", JSON.stringify(list)); } catch {}
+  }
+  function importSites(siteUrls: string[]) {
+    const known = new Set(imported.map((s: any) => s.siteUrl));
+    const fresh = siteUrls.filter((u) => !known.has(u)).map((siteUrl) => {
+      const p = gscProps.find((x: any) => x.siteUrl === siteUrl);
+      return { siteUrl, permission: p?.permission || "", addedAt: new Date().toISOString(), lastScore: null, lastAuditAt: null };
+    });
+    if (fresh.length) saveImported([...imported, ...fresh]);
+    setSelected([]);
+    setGscMsg(fresh.length ? `Imported ${fresh.length} site${fresh.length > 1 ? "s" : ""}.` : "Those sites are already imported.");
+  }
+  function removeImported(siteUrl: string) {
+    saveImported(imported.filter((s: any) => s.siteUrl !== siteUrl));
+  }
+  const siteUrlToAuditUrl = (siteUrl: string) =>
+    siteUrl.startsWith("sc-domain:") ? `https://${siteUrl.slice("sc-domain:".length)}` : siteUrl;
+
+  // 28-day summary per imported site, when connected.
+  useEffect(() => {
+    if (!gsc.connected || !imported.length) return;
+    imported.forEach((s: any) => {
+      if (summaries[s.siteUrl]) return;
+      fetch(`/api/site-auditor/gsc?action=summary&property=${encodeURIComponent(s.siteUrl)}`)
+        .then((r) => r.json())
+        .then((d) => { if (d.totals) setSummaries((prev) => ({ ...prev, [s.siteUrl]: d.totals })); })
+        .catch(() => {});
+    });
+  }, [gsc.connected, imported]);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("gsc");
@@ -81,18 +123,29 @@ export default function SiteAuditor() {
   async function disconnectGsc() {
     await fetch("/api/site-auditor/gsc?action=disconnect");
     setGsc({ ...gsc, connected: false }); setGscProps([]); setGscData(null); setGscProperty("");
-    setGscMsg("Disconnected from Google Search Console.");
+    setGscMsg("Disconnected from Google Search Console. Your imported sites list stays saved in this browser; reconnect to see their Search Console data again.");
   }
 
-  async function scan(e?: React.FormEvent) {
+  async function scan(e?: React.FormEvent, targetUrl?: string, property?: string) {
     e?.preventDefault();
-    if (!url.trim()) return;
+    const target = (targetUrl || url).trim();
+    if (!target) return;
+    if (targetUrl) setUrl(targetUrl);
     setLoading(true); setError(""); setReport(null); setDeep(null); setTab("overview");
     try {
-      const r = await fetch(`/api/site-auditor?url=${encodeURIComponent(url.trim())}`);
+      const r = await fetch(`/api/site-auditor?url=${encodeURIComponent(target)}`);
       const data = await r.json();
       if (!r.ok || data.error) setError(data.error || "Scan failed. Please try again.");
-      else { setReport(data); setDeepUrl(data.scannedUrl); }
+      else {
+        setReport(data); setDeepUrl(data.scannedUrl);
+        // Remember the score on the imported site, if this was one.
+        const host = data.host || "";
+        if (imported.some((s: any) => s.siteUrl.includes(host))) {
+          saveImported(imported.map((s: any) => s.siteUrl.includes(host)
+            ? { ...s, lastScore: data.health, lastAuditAt: new Date().toISOString() } : s));
+        }
+        if (property) loadGscData(property);
+      }
     } catch { setError("Scan failed — network error. Please try again."); }
     setLoading(false);
   }
@@ -130,7 +183,10 @@ export default function SiteAuditor() {
       {loading && <p className="mt-3 text-center text-sm text-slate-500">Crawling up to 1,000 pages and running {report?.checksRun || 80}+ checks per page — this can take up to a minute.</p>}
       {error && <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">{error}</div>}
       <GscPanel gsc={gsc} props={gscProps} property={gscProperty} data={gscData} msg={gscMsg}
-        onProperty={loadGscData} onDisconnect={disconnectGsc} report={report} />
+        onProperty={loadGscData} onDisconnect={disconnectGsc} report={report}
+        imported={imported} selected={selected} setSelected={setSelected} summaries={summaries}
+        onImport={importSites} onRemove={removeImported}
+        onAudit={(s: any) => scan(undefined, siteUrlToAuditUrl(s.siteUrl), s.siteUrl)} loading={loading} />
 
       {report && (
         <div className="mt-6">
@@ -564,7 +620,7 @@ function TrafficValue({ report, gscData }: any) {
   );
 }
 
-function GscPanel({ gsc, props, property, data, msg, onProperty, onDisconnect, report }: any) {
+function GscPanel({ gsc, props, property, data, msg, onProperty, onDisconnect, report, imported, selected, setSelected, summaries, onImport, onRemove, onAudit, loading }: any) {
   return (
     <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -588,6 +644,73 @@ function GscPanel({ gsc, props, property, data, msg, onProperty, onDisconnect, r
             {props.map((p: any) => <option key={p.siteUrl} value={p.siteUrl}>{p.siteUrl}</option>)}
           </select>
           {props.length === 0 && <p className="mt-2 text-sm text-slate-500">Loading properties… if none appear, this Google account may have no verified Search Console properties.</p>}
+          {props.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <h3 className="font-bold text-slate-900">Import sites from Search Console</h3>
+              <p className="mt-1 text-sm text-slate-500">Tick the sites you want in Site Auditor, then import. Imported sites are saved in this browser (the auditor has no accounts), so they are here next time you open this page on this device.</p>
+              <div className="mt-3 space-y-2">
+                {props.map((p: any) => {
+                  const already = imported.some((s: any) => s.siteUrl === p.siteUrl);
+                  return (
+                    <label key={p.siteUrl} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm">
+                      <input type="checkbox" disabled={already} checked={already || selected.includes(p.siteUrl)}
+                        onChange={(e) => setSelected(e.target.checked ? [...selected, p.siteUrl] : selected.filter((x: string) => x !== p.siteUrl))} />
+                      <span className="min-w-0 flex-1 break-all font-medium text-slate-800">{p.siteUrl}</span>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">{p.siteUrl.startsWith("sc-domain:") ? "Domain" : "URL prefix"}</span>
+                      <span className="text-xs text-slate-400">{p.permission}</span>
+                      {already && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Imported</span>}
+                    </label>
+                  );
+                })}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button disabled={!selected.length} onClick={() => onImport(selected)}
+                  className="rounded-xl bg-blue-600 px-5 py-2.5 font-bold text-white hover:bg-blue-700 disabled:opacity-50">
+                  Import selected{selected.length ? ` (${selected.length})` : ""}
+                </button>
+                <button onClick={() => onImport(props.map((p: any) => p.siteUrl))}
+                  className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 font-semibold text-slate-700 hover:bg-slate-50">
+                  Import all {props.length} sites
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {imported.length > 0 && (
+        <div className="mt-4">
+          <h3 className="font-bold text-slate-900">My imported sites ({imported.length})</h3>
+          {!gsc.connected && <p className="mt-1 text-sm text-slate-500">Saved in this browser. Connect Google Search Console to see clicks/impressions and audit with Search Console data.</p>}
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {imported.map((s: any) => {
+              const sum = summaries[s.siteUrl];
+              return (
+                <div key={s.siteUrl} className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <p className="break-all font-bold text-slate-900">{s.siteUrl}</p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {gsc.connected
+                      ? (sum ? `${sum.clicks.toLocaleString()} clicks · ${sum.impressions.toLocaleString()} impressions (28 days)` : "Loading Search Console summary…")
+                      : "Search Console not connected"}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {s.lastScore !== null && s.lastScore !== undefined
+                      ? <>Last audit score: <b style={{ color: scoreColor(s.lastScore) }}>{s.lastScore}%</b>{s.lastAuditAt ? ` · ${new Date(s.lastAuditAt).toLocaleDateString()}` : ""}</>
+                      : "Not audited yet"}
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <button disabled={loading} onClick={() => onAudit(s)}
+                      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50">
+                      {loading ? "Auditing…" : "Audit site"}
+                    </button>
+                    <button onClick={() => onRemove(s.siteUrl)}
+                      className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
       {data && (
