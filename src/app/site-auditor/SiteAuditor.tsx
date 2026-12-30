@@ -1,444 +1,468 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
-type Finding = { severity: "critical" | "warning" | "good"; title: string; detail: string; fix?: string };
-type Report = {
-  reachable: boolean; scannedUrl: string; host: string; status: number; https: boolean;
-  responseMs: number; pageBytes: number;
-  chain: { url: string; status: number }[];
-  scores: { overall: number; grade: string; security: number; performance: number; seo: number; compliance?: number };
-  compliance?: {
-    score: number;
-    checks: { id: string; name: string; status: "pass" | "partial" | "fail"; points: number; maxPoints: number; evidence: string; fix: string }[];
-    privacyUrl: string | null; termsUrl: string | null; note: string;
-  };
-  links?: {
-    totalFound: number; checked: number; internal: number; external: number;
-    valid: number; redirect: number; broken: number; blocked: number;
-    brokenLinks: { url: string; status: number; internal: boolean }[];
-    redirectLinks: { url: string; status: number; internal: boolean }[];
-    note: string;
-  };
-  headers: { name: string; present: boolean; value: string | null; fix: string }[];
-  headersPassed: number;
-  exposed: { path: string; label: string; category?: string; status: number; exposed: boolean; critical: boolean }[];
-  exposedCount: number;
-  cookies: { name: string; secure: boolean; httpOnly: boolean; sameSite: string | null }[];
-  seo: { title: string | null; metaDesc: string | null; checks: { name: string; ok: boolean; detail: string }[]; robots: boolean; sitemap: boolean; lang: string | null };
-  tech: string[]; findings: Finding[]; scannedAt: string;
-};
-type HistoryRow = { host: string; score: number; grade: string; at: string };
+type Issue = { id: string; name: string; sev: string; cat: string; fix: string; pages: string[] };
+type PageSum = { url: string; status: number; ms: number; bytes: number; title: string; words: number; score: number; failed: string[]; internalLinks: number; externalLinks: number; images: number; imagesNoAlt: number; schemaTypes: string[]; indexable: boolean };
+type Report = any;
+type Deep = any;
 
-const TABS = ["Overview", "Security", "Performance", "SEO", "Compliance", "Links", "Tech"] as const;
+const sevColor: Record<string, string> = { error: "#dc2626", warning: "#d97706", notice: "#2563eb" };
+const scoreColor = (s: number) => (s >= 80 ? "#059669" : s >= 55 ? "#d97706" : "#dc2626");
 
-function scoreColor(s: number) {
-  return s >= 80 ? "text-green-700" : s >= 60 ? "text-amber-600" : "text-red-600";
-}
-function barColor(s: number) {
-  return s >= 80 ? "bg-green-600" : s >= 60 ? "bg-amber-500" : "bg-red-500";
-}
-function sevBadge(sev: Finding["severity"]) {
-  if (sev === "critical") return "bg-red-100 text-red-800";
-  if (sev === "warning") return "bg-amber-100 text-amber-800";
-  return "bg-green-100 text-green-800";
-}
-
-function Gauge({ score, grade }: { score: number; grade: string }) {
-  const r = 52;
-  const c = 2 * Math.PI * r;
+function Gauge({ value, label, sub }: { value: number; label: string; sub?: string }) {
+  const r = 52, c = 2 * Math.PI * r;
   return (
-    <div className="relative w-36 h-36 mx-auto">
-      <svg viewBox="0 0 128 128" className="w-36 h-36 -rotate-90">
-        <circle cx="64" cy="64" r={r} fill="none" stroke="#e7e5e4" strokeWidth="12" />
-        <circle
-          cx="64" cy="64" r={r} fill="none" strokeWidth="12" strokeLinecap="round"
-          stroke={score >= 80 ? "#16a34a" : score >= 60 ? "#f59e0b" : "#dc2626"}
-          strokeDasharray={c} strokeDashoffset={c - (c * score) / 100}
-        />
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
+      <svg viewBox="0 0 128 128" className="mx-auto h-32 w-32">
+        <circle cx="64" cy="64" r={r} fill="none" stroke="#e2e8f0" strokeWidth="12" />
+        <circle cx="64" cy="64" r={r} fill="none" stroke={scoreColor(value)} strokeWidth="12" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c - (c * Math.max(0, Math.min(100, value))) / 100} transform="rotate(-90 64 64)" />
+        <text x="64" y="66" textAnchor="middle" fontSize="34" fontWeight="800" fill="#0f172a">{value}</text>
+        <text x="64" y="86" textAnchor="middle" fontSize="10" fill="#64748b">out of 100</text>
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={`font-display text-4xl font-bold ${scoreColor(score)}`}>{score}</span>
-        <span className="text-xs font-bold uppercase tracking-wider text-stone-500">Grade {grade} / 100</span>
-      </div>
+      <div className="mt-1 font-bold tracking-wide text-slate-900">{label}</div>
+      {sub && <div className="text-sm text-slate-500">{sub}</div>}
     </div>
   );
+}
+
+function Bar({ value, color }: { value: number; color: string }) {
+  return <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }} /></div>;
 }
 
 export default function SiteAuditor() {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [report, setReport] = useState<Report | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
-  const [history, setHistory] = useState<HistoryRow[]>([]);
+  const [error, setError] = useState("");
+  const [report, setReport] = useState<Report>(null);
+  const [tab, setTab] = useState("overview");
+  const [deepUrl, setDeepUrl] = useState("");
+  const [deep, setDeep] = useState<Deep>(null);
+  const [deepLoading, setDeepLoading] = useState(false);
+  const [section, setSection] = useState("Overview");
+  const [query, setQuery] = useState("");
+  const [snippetTitle, setSnippetTitle] = useState("");
+  const [snippetDesc, setSnippetDesc] = useState("");
 
-  useEffect(() => {
-    try { setHistory(JSON.parse(localStorage.getItem("loophalt-site-auditor-history") || "[]")); } catch {}
-  }, []);
-
-  async function scan(target?: string) {
-    const q = (target ?? url).trim();
-    if (!q) { setError("Enter a website first, e.g. example.com"); return; }
-    setLoading(true); setError(null);
+  async function scan(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!url.trim()) return;
+    setLoading(true); setError(""); setReport(null); setDeep(null); setTab("overview");
     try {
-      const r = await fetch(`/api/site-auditor?url=${encodeURIComponent(q)}`);
+      const r = await fetch(`/api/site-auditor?url=${encodeURIComponent(url.trim())}`);
       const data = await r.json();
-      if (!r.ok || data.error) { setError(data.error || "Scan failed. Please try again."); setReport(null); return; }
-      setReport(data); setTab("Overview");
-      const row: HistoryRow = { host: data.host, score: data.scores.overall, grade: data.scores.grade, at: data.scannedAt };
-      setHistory((prev) => {
-        const next = [row, ...prev].slice(0, 20);
-        try { localStorage.setItem("loophalt-site-auditor-history", JSON.stringify(next)); } catch {}
-        return next;
-      });
-    } catch {
-      setError("Scan failed — network error. Please try again.");
-    } finally { setLoading(false); }
+      if (!r.ok || data.error) setError(data.error || "Scan failed. Please try again.");
+      else { setReport(data); setDeepUrl(data.scannedUrl); }
+    } catch { setError("Scan failed — network error. Please try again."); }
+    setLoading(false);
   }
 
-  const card = "rounded-3xl border border-stone-200 bg-white p-6 shadow-sm";
-  const statCard = "rounded-3xl border border-stone-200 bg-white p-5 shadow-sm text-center";
+  async function runDeep(pageUrl?: string) {
+    const target = pageUrl || deepUrl;
+    if (!target) return;
+    setDeepLoading(true); setError("");
+    try {
+      const r = await fetch(`/api/site-auditor?mode=deep&url=${encodeURIComponent(target)}`);
+      const data = await r.json();
+      if (!r.ok || data.error) setError(data.error || "Deep-dive failed.");
+      else { setDeep(data); setSnippetTitle(data.page.title || ""); setSnippetDesc(data.page.desc || ""); setSection("Overview"); }
+    } catch { setError("Deep-dive failed — network error."); }
+    setDeepLoading(false);
+  }
+
+  const tabs = report ? [
+    ["overview", "OVERVIEW", ""], ["deep", "PAGE DEEP-DIVE", "DETAIL"],
+    ["issues", "ISSUES", report.issues.length], ["pages", "PAGES", report.crawled.total],
+    ["links", "LINKS", report.links.total], ["images", "IMAGES", report.images.total],
+  ] : [];
+
+  const filtered = (list: any[], keys: string[]) => !query ? list : list.filter((x) => keys.some((k) => String(x[k] ?? "").toLowerCase().includes(query.toLowerCase())));
 
   return (
-    <div>
-      <form
-        onSubmit={(e) => { e.preventDefault(); scan(); }}
-        className="flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto"
-      >
-        <input
-          value={url} onChange={(e) => setUrl(e.target.value)}
-          placeholder="yourwebsite.com"
-          inputMode="url" autoCapitalize="off" autoCorrect="off"
-          className="flex-1 rounded-full border-2 border-stone-300 bg-white px-6 py-3.5 text-stone-900 outline-none focus:border-orange-500"
-          aria-label="Website to scan"
-        />
-        <button
-          type="submit" disabled={loading}
-          className="rounded-full bg-orange-400 text-orange-950 font-bold px-8 py-3.5 hover:bg-orange-300 transition shadow-lg shadow-orange-400/20 disabled:opacity-60"
-        >
-          {loading ? "Scanning…" : "Scan site"}
+    <div className="mx-auto max-w-6xl">
+      <form onSubmit={scan} className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row">
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Enter a website, e.g. example.com"
+          className="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-blue-600" />
+        <button disabled={loading} className="rounded-xl bg-blue-600 px-8 py-3 font-bold text-white hover:bg-blue-700 disabled:opacity-60">
+          {loading ? "Crawling site…" : "Scan Site"}
         </button>
       </form>
-      <div className="flex flex-wrap justify-center gap-2 mt-4">
-        {["frinjo.me", "hukix.dev", "mughalacademy.me", "usaattorneys.company"].map((d) => (
-          <button key={d} onClick={() => { setUrl(d); scan(d); }}
-            className="rounded-full border border-stone-300 bg-white px-4 py-1.5 text-sm font-semibold text-stone-700 hover:border-orange-500 hover:text-orange-700 transition">
-            {d}
-          </button>
-        ))}
-      </div>
-
-      {error && (
-        <div className="max-w-2xl mx-auto mt-8 rounded-3xl border border-red-200 bg-red-50 p-6 text-red-800 font-semibold text-center">{error}</div>
-      )}
-      {loading && <p className="text-center text-stone-500 mt-8">Checking headers, exposed paths, speed, SEO, compliance and links — a few seconds…</p>}
+      {loading && <p className="mt-3 text-center text-sm text-slate-500">Crawling up to 1,000 pages and running {report?.checksRun || 80}+ checks per page — this can take up to a minute.</p>}
+      {error && <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">{error}</div>}
 
       {report && (
-        <div className="mt-10">
-          <p className="text-center text-stone-600">
-            Report for <span className="font-bold text-stone-900">{report.host}</span> — HTTP {report.status}, {report.https ? "HTTPS on" : "no HTTPS"}, scanned {new Date(report.scannedAt).toLocaleString()}
-          </p>
-
-          {/* Ahrefs-style stat cards, Frinjo theme */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-            <div className={statCard + " col-span-2"}>
-              <Gauge score={report.scores.overall} grade={report.scores.grade} />
-              <p className="mt-2 text-xs font-bold uppercase tracking-wider text-stone-500">Overall Score</p>
-            </div>
-            {[
-              { label: "Security Score", value: String(report.scores.security), sub: "/ 100", color: scoreColor(report.scores.security) },
-              { label: "Compliance Score", value: String(report.scores.compliance ?? report.compliance?.score ?? 0), sub: "/ 100", color: scoreColor(report.scores.compliance ?? report.compliance?.score ?? 0) },
-              { label: "Response Time", value: `${report.responseMs}`, sub: "ms", color: report.responseMs <= 800 ? "text-green-700" : report.responseMs <= 2000 ? "text-amber-600" : "text-red-600" },
-              { label: "Page Size", value: `${Math.max(1, Math.round(report.pageBytes / 1024))}`, sub: "KB HTML", color: "text-stone-900" },
-              { label: "Exposed Paths", value: String(report.exposedCount), sub: "critical", color: report.exposedCount === 0 ? "text-green-700" : "text-red-600" },
-              { label: "Headers Passed", value: `${report.headersPassed}/5`, sub: "security", color: scoreColor(report.headersPassed * 20) },
-              { label: "Broken Links", value: String(report.links?.broken ?? 0), sub: `of ${report.links?.checked ?? 0} checked`, color: (report.links?.broken ?? 0) === 0 ? "text-green-700" : "text-red-600" },
-            ].map((s) => (
-              <div key={s.label} className={statCard + " flex flex-col justify-center"}>
-                <p className={`font-display text-4xl font-bold ${s.color}`}>{s.value}<span className="text-base text-stone-400 font-semibold"> {s.sub}</span></p>
-                <p className="mt-2 text-xs font-bold uppercase tracking-wider text-stone-500">{s.label}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Tabs */}
-          <div className="flex flex-wrap gap-2 mt-8 justify-center">
-            {TABS.map((t) => (
-              <button key={t} onClick={() => setTab(t)}
-                className={`rounded-full px-5 py-2 font-bold transition ${tab === t ? "bg-orange-950 text-white" : "bg-white border border-stone-300 text-stone-700 hover:border-orange-500"}`}>
-                {t}
+        <div className="mt-6">
+          <div className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+            {tabs.map(([id, label, badge]: any) => (
+              <button key={id} onClick={() => { setTab(id); setQuery(""); if (id === "deep" && !deep && !deepLoading) runDeep(report.scannedUrl); }}
+                className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold tracking-wide ${tab === id ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:text-slate-900"}`}>
+                {label} {badge !== "" && <span className="ml-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700">{badge}</span>}
               </button>
             ))}
           </div>
+          <p className="mt-3 text-sm text-slate-500">Live scan of <span className="font-semibold text-blue-700">{report.scannedUrl}</span> · {report.crawled.total} pages crawled (crawls up to 1,000 pages per scan{report.crawlComplete === false ? " — time limit reached, partial crawl" : ""}) · {report.checksRun} site checks per page · {new Date(report.scannedAt).toLocaleString()}</p>
 
-          <div className="mt-6 space-y-4">
-            {tab === "Overview" && (
-              <>
-                <div className={card}>
-                  <h3 className="font-display text-xl font-bold text-stone-900 mb-4">Score breakdown</h3>
-                  {[
-                    { label: "Security", value: report.scores.security },
-                    { label: "Performance", value: report.scores.performance },
-                    { label: "SEO", value: report.scores.seo },
-                    { label: "Compliance", value: report.scores.compliance ?? report.compliance?.score ?? 0 },
-                  ].map((b) => (
-                    <div key={b.label} className="mb-4 last:mb-0">
-                      <div className="flex justify-between font-semibold text-stone-700"><span>{b.label}</span><span className={scoreColor(b.value)}>{b.value}/100</span></div>
-                      <div className="h-3 rounded-full bg-stone-100 mt-1 overflow-hidden"><div className={`h-full rounded-full ${barColor(b.value)}`} style={{ width: `${b.value}%` }} /></div>
-                    </div>
-                  ))}
-                  <p className="mt-4 text-sm text-stone-500">Overall = Security 40% + Performance 20% + SEO 20% + Compliance 20%.</p>
-                  {report.chain.length > 1 && (
-                    <p className="mt-4 text-sm text-stone-500">Redirects: {report.chain.map((c) => `${c.url} (${c.status})`).join(" → ")}</p>
-                  )}
-                </div>
-                <div className={card}>
-                  <h3 className="font-display text-xl font-bold text-stone-900 mb-4">Findings — worst first</h3>
-                  <ul className="space-y-3">
-                    {report.findings.map((f, i) => (
-                      <li key={i} className="rounded-2xl border border-stone-200 p-4">
-                        <span className={`inline-block rounded-full px-3 py-0.5 text-xs font-bold uppercase ${sevBadge(f.severity)}`}>{f.severity}</span>
-                        <p className="font-bold text-stone-900 mt-2">{f.title}</p>
-                        <p className="text-stone-600 text-sm mt-1">{f.detail}</p>
-                        {f.fix && <p className="text-sm mt-1"><span className="font-bold text-orange-700">Fix:</span> <span className="text-stone-700">{f.fix}</span></p>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </>
-            )}
-
-            {tab === "Security" && (
-              <>
-                <div className={card + " overflow-x-auto"}>
-                  <h3 className="font-display text-xl font-bold text-stone-900 mb-4">Security headers</h3>
-                  <table className="w-full text-left text-sm min-w-[520px]">
-                    <thead><tr className="text-stone-500 border-b border-stone-200"><th className="py-2 pr-4">Header</th><th className="py-2 pr-4">Status</th><th className="py-2">Value / fix</th></tr></thead>
-                    <tbody>
-                      {report.headers.map((h) => (
-                        <tr key={h.name} className="border-b border-stone-100">
-                          <td className="py-3 pr-4 font-semibold text-stone-800">{h.name}</td>
-                          <td className="py-3 pr-4">{h.present ? <span className="rounded-full bg-green-100 text-green-800 px-3 py-0.5 text-xs font-bold">PASS</span> : <span className="rounded-full bg-red-100 text-red-800 px-3 py-0.5 text-xs font-bold">MISSING</span>}</td>
-                          <td className="py-3 text-stone-600 break-all">{h.present ? h.value : h.fix}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className={card + " overflow-x-auto"}>
-                  <h3 className="font-display text-xl font-bold text-stone-900 mb-1">Hacker attack surface</h3>
-                  <p className="text-sm text-stone-600 mb-4">
-                    The {report.exposed.length} paths bots and hackers probe most — .env files, WordPress logins, backdoor
-                    scripts, .git, backups, cloud/SSH credentials and admin routes.{" "}
-                    {report.exposedCount === 0
-                      ? "None of the critical files are reachable: this site gives attackers nothing to grab."
-                      : `${report.exposedCount} critical path(s) are open — close them today.`}
-                  </p>
-                  <table className="w-full text-left text-sm min-w-[520px]">
-                    <thead><tr className="text-stone-500 border-b border-stone-200"><th className="py-2 pr-4">Path</th><th className="py-2 pr-4">Category</th><th className="py-2 pr-4">HTTP</th><th className="py-2">Verdict</th></tr></thead>
-                    <tbody>
-                      {report.exposed.map((e) => (
-                        <tr key={e.path} className="border-b border-stone-100">
-                          <td className="py-3 pr-4 font-semibold text-stone-800">{e.label} <span className="text-stone-400 font-normal">{e.path}</span></td>
-                          <td className="py-3 pr-4 text-stone-500">{e.category ?? "—"}</td>
-                          <td className="py-3 pr-4 text-stone-600">{e.status || "—"}</td>
-                          <td className="py-3">{e.exposed
-                            ? <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${e.critical ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"}`}>{e.critical ? "EXPOSED" : "REACHABLE"}</span>
-                            : <span className="rounded-full bg-green-100 text-green-800 px-3 py-0.5 text-xs font-bold">SAFE</span>}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <p className="text-xs text-stone-400 mt-3">
-                    Probes check status only — file contents are never downloaded or shown. This scan runs from outside
-                    your site, so it shows which doors are open; counting actual attack attempts needs your own
-                    server logs or analytics.
-                  </p>
-                </div>
-                <div className={card}>
-                  <h3 className="font-display text-xl font-bold text-stone-900 mb-4">Cookies</h3>
-                  {report.cookies.length === 0 ? <p className="text-stone-600">No cookies set on the homepage response.</p> : (
-                    <ul className="space-y-2 text-sm">
-                      {report.cookies.map((c, i) => (
-                        <li key={i} className="flex flex-wrap gap-2 items-center">
-                          <span className="font-bold text-stone-800">{c.name}</span>
-                          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${c.secure ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>Secure {c.secure ? "✓" : "✗"}</span>
-                          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${c.httpOnly ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>HttpOnly {c.httpOnly ? "✓" : "✗"}</span>
-                          <span className="rounded-full bg-stone-100 text-stone-700 px-2 py-0.5 text-xs font-bold">SameSite {c.sameSite ?? "not set"}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </>
-            )}
-
-            {tab === "Performance" && (
-              <div className={card}>
-                <h3 className="font-display text-xl font-bold text-stone-900 mb-4">Performance</h3>
-                <div className="grid sm:grid-cols-3 gap-4 text-center">
-                  <div className="rounded-2xl bg-stone-50 p-5"><p className="font-display text-3xl font-bold text-stone-900">{report.responseMs} ms</p><p className="text-xs font-bold uppercase tracking-wider text-stone-500 mt-1">First response</p></div>
-                  <div className="rounded-2xl bg-stone-50 p-5"><p className="font-display text-3xl font-bold text-stone-900">{Math.max(1, Math.round(report.pageBytes / 1024))} KB</p><p className="text-xs font-bold uppercase tracking-wider text-stone-500 mt-1">HTML size</p></div>
-                  <div className="rounded-2xl bg-stone-50 p-5"><p className={`font-display text-3xl font-bold ${scoreColor(report.scores.performance)}`}>{report.scores.performance}/100</p><p className="text-xs font-bold uppercase tracking-wider text-stone-500 mt-1">Performance score</p></div>
-                </div>
-                <p className="text-stone-600 text-sm mt-4">Measured from our server to the homepage, including redirects ({report.chain.length - 1} redirect{report.chain.length === 2 ? "" : "s"}). Under 800 ms and under 200 KB HTML is a healthy target.</p>
-              </div>
-            )}
-
-            {tab === "SEO" && (
-              <div className={card + " overflow-x-auto"}>
-                <h3 className="font-display text-xl font-bold text-stone-900 mb-4">SEO basics — {report.scores.seo}/100</h3>
-                {report.seo.title && <p className="text-stone-700 mb-1"><span className="font-bold">Title:</span> {report.seo.title}</p>}
-                {report.seo.metaDesc && <p className="text-stone-600 text-sm mb-4"><span className="font-bold">Description:</span> {report.seo.metaDesc}</p>}
-                <table className="w-full text-left text-sm min-w-[480px]">
-                  <tbody>
-                    {report.seo.checks.map((c) => (
-                      <tr key={c.name} className="border-b border-stone-100">
-                        <td className="py-3 pr-4 font-semibold text-stone-800">{c.name}</td>
-                        <td className="py-3 pr-4">{c.ok ? <span className="rounded-full bg-green-100 text-green-800 px-3 py-0.5 text-xs font-bold">PASS</span> : <span className="rounded-full bg-amber-100 text-amber-800 px-3 py-0.5 text-xs font-bold">FIX</span>}</td>
-                        <td className="py-3 text-stone-600 break-all">{c.detail}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {tab === "Compliance" && (
-              <div className={card}>
-                <h3 className="font-display text-xl font-bold text-stone-900 mb-1">
-                  Compliance — <span className={scoreColor(report.compliance?.score ?? 0)}>{report.compliance?.score ?? 0}/100</span>
-                </h3>
-                <p className="text-stone-500 text-sm mb-5">
-                  Operator identity, cookie consent, privacy policy, terms and company details.
-                  {report.compliance?.note ? ` ${report.compliance.note}` : ""}
-                </p>
-                {!report.compliance ? (
-                  <p className="text-stone-600">Compliance data was not returned for this scan — run the scan again.</p>
-                ) : (
-                  <ul className="space-y-3">
-                    {report.compliance.checks.map((c) => (
-                      <li key={c.id} className="rounded-2xl border border-stone-200 p-4">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className={`inline-block rounded-full px-3 py-0.5 text-xs font-bold uppercase ${c.status === "pass" ? "bg-green-100 text-green-800" : c.status === "partial" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}>
-                            {c.status}
-                          </span>
-                          <p className="font-bold text-stone-900">{c.name}</p>
-                          <span className="ml-auto font-bold text-stone-500 text-sm">{c.points}/{c.maxPoints} pts</span>
-                        </div>
-                        <div className="h-2 rounded-full bg-stone-100 mt-3 overflow-hidden">
-                          <div className={`h-full rounded-full ${barColor(Math.round((c.points / c.maxPoints) * 100))}`} style={{ width: `${Math.round((c.points / c.maxPoints) * 100)}%` }} />
-                        </div>
-                        <p className="text-stone-600 text-sm mt-3 break-words">{c.evidence}</p>
-                        {c.status !== "pass" && (
-                          <p className="text-sm mt-1"><span className="font-bold text-orange-700">Fix:</span> <span className="text-stone-700">{c.fix}</span></p>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {report.compliance && (report.compliance.privacyUrl || report.compliance.termsUrl) && (
-                  <p className="text-sm text-stone-500 mt-5 break-all">
-                    {report.compliance.privacyUrl && <>Privacy policy: <a href={report.compliance.privacyUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 hover:underline">{report.compliance.privacyUrl}</a></>}
-                    {report.compliance.privacyUrl && report.compliance.termsUrl && " · "}
-                    {report.compliance.termsUrl && <>Terms: <a href={report.compliance.termsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 hover:underline">{report.compliance.termsUrl}</a></>}
-                  </p>
-                )}
-              </div>
-            )}
-
-
-            {tab === "Links" && (
-              <div className={card}>
-                <h3 className="font-display text-xl font-bold text-stone-900 mb-1">
-                  Broken links — <span className={(report.links?.broken ?? 0) === 0 ? "text-green-700" : "text-red-600"}>{report.links?.broken ?? 0} broken</span>
-                </h3>
-                <p className="text-stone-500 text-sm mb-5">
-                  {report.links
-                    ? `${report.links.checked} of ${report.links.totalFound} homepage links checked (${report.links.internal} internal, ${report.links.external} external). ${report.links.note}`
-                    : "Link data was not returned for this scan — run the scan again."}
-                </p>
-                {report.links && (
-                  <>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center mb-6">
-                      {[
-                        { label: "Valid", value: report.links.valid, cls: "text-green-700" },
-                        { label: "Redirect", value: report.links.redirect, cls: "text-amber-600" },
-                        { label: "Broken", value: report.links.broken, cls: "text-red-600" },
-                        { label: "Blocked", value: report.links.blocked, cls: "text-stone-500" },
-                      ].map((s) => (
-                        <div key={s.label} className="rounded-2xl bg-stone-50 p-5">
-                          <p className={`font-display text-3xl font-bold ${s.cls}`}>{s.value}</p>
-                          <p className="text-xs font-bold uppercase tracking-wider text-stone-500 mt-1">{s.label}</p>
-                        </div>
-                      ))}
-                    </div>
-                    {report.links.brokenLinks.length === 0 ? (
-                      <p className="text-stone-600">No broken links found among the links checked. 🎉</p>
-                    ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm min-w-[520px]">
-                          <thead><tr className="text-stone-500 border-b border-stone-200"><th className="py-2 pr-4">Broken link</th><th className="py-2 pr-4">HTTP</th><th className="py-2">Type</th></tr></thead>
-                          <tbody>
-                            {report.links.brokenLinks.map((b) => (
-                              <tr key={b.url} className="border-b border-stone-100">
-                                <td className="py-3 pr-4 text-stone-800 break-all">{b.url}</td>
-                                <td className="py-3 pr-4"><span className="rounded-full bg-red-100 text-red-800 px-3 py-0.5 text-xs font-bold">{b.status || "no response"}</span></td>
-                                <td className="py-3 text-stone-600">{b.internal ? "Internal" : "External"}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                    {report.links.redirectLinks.length > 0 && (
-                      <div className="mt-6">
-                        <h4 className="font-bold text-stone-900 mb-2">Redirecting links (update these to the final URL)</h4>
-                        <ul className="space-y-1 text-sm text-stone-600">
-                          {report.links.redirectLinks.map((r) => (
-                            <li key={r.url} className="break-all"><span className="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-xs font-bold mr-2">{r.status}</span>{r.url}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-
-            {tab === "Tech" && (
-              <div className={card}>
-                <h3 className="font-display text-xl font-bold text-stone-900 mb-4">Detected tech stack</h3>
-                {report.tech.length === 0 ? <p className="text-stone-600">No known platform fingerprints found in headers or homepage HTML.</p> : (
-                  <div className="flex flex-wrap gap-2">
-                    {report.tech.map((t) => <span key={t} className="rounded-full bg-orange-100 text-orange-900 px-4 py-1.5 font-bold text-sm">{t}</span>)}
+          {tab === "overview" && <Overview report={report} goDeep={() => { setTab("deep"); if (!deep) runDeep(report.scannedUrl); }} setTab={setTab} />}
+          {tab === "deep" && (
+            <DeepDive report={report} deep={deep} deepUrl={deepUrl} setDeepUrl={setDeepUrl} runDeep={runDeep} loading={deepLoading}
+              section={section} setSection={setSection} snippetTitle={snippetTitle} setSnippetTitle={setSnippetTitle}
+              snippetDesc={snippetDesc} setSnippetDesc={setSnippetDesc} />
+          )}
+          {tab === "issues" && (
+            <Panel title={`Issues (${report.issues.length} types)`} search={query} setSearch={setQuery}>
+              {filtered(report.issues, ["name", "cat"]).map((i: Issue) => (
+                <div key={i.id} className="border-b border-slate-100 py-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full px-2 py-0.5 text-xs font-bold text-white" style={{ background: sevColor[i.sev] }}>{i.sev.toUpperCase()}</span>
+                    <span className="font-semibold text-slate-900">{i.name}</span>
+                    <span className="text-sm text-slate-500">{i.cat} · {i.pages.length} page{i.pages.length > 1 ? "s" : ""}</span>
                   </div>
-                )}
-                <p className="text-stone-500 text-sm mt-4">Final URL: {report.scannedUrl}{report.seo.lang ? ` · Page language: ${report.seo.lang}` : ""}</p>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {history.length > 0 && (
-        <div className={card + " mt-10 overflow-x-auto"}>
-          <h3 className="font-display text-xl font-bold text-stone-900 mb-4">Your recent scans</h3>
-          <table className="w-full text-left text-sm min-w-[420px]">
-            <thead><tr className="text-stone-500 border-b border-stone-200"><th className="py-2 pr-4">Site</th><th className="py-2 pr-4">Score</th><th className="py-2">When</th></tr></thead>
-            <tbody>
-              {history.map((h, i) => (
-                <tr key={i} className="border-b border-stone-100">
-                  <td className="py-2.5 pr-4 font-semibold text-stone-800">{h.host}</td>
-                  <td className={`py-2.5 pr-4 font-bold ${scoreColor(h.score)}`}>{h.score} ({h.grade})</td>
-                  <td className="py-2.5 text-stone-500">{new Date(h.at).toLocaleString()}</td>
-                </tr>
+                  <p className="mt-1 text-sm text-slate-600">{i.fix}</p>
+                  <p className="mt-1 truncate text-xs text-slate-400">{i.pages.slice(0, 3).join("  ·  ")}{i.pages.length > 3 ? `  +${i.pages.length - 3} more` : ""}</p>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </Panel>
+          )}
+          {tab === "pages" && (
+            <Panel title={`Crawled Pages (${report.crawled.total})`} search={query} setSearch={setQuery}>
+              <Table head={["Page", "Status", "Score", "Words", "Links", "Images", "Issues"]}
+                rows={filtered(report.pages, ["url", "title"]).map((p: PageSum) => [
+                  <span key="u"><span className="block max-w-md truncate font-medium text-blue-700">{p.url}</span><span className="block max-w-md truncate text-xs text-slate-400">{p.title || "No title"}</span></span>,
+                  p.status, <b key="s" style={{ color: scoreColor(p.score) }}>{p.score}</b>, p.words,
+                  `${p.internalLinks} in / ${p.externalLinks} out`, p.images, p.failed.length,
+                ])} />
+              {report.brokenPages.length > 0 && <p className="mt-3 text-sm text-red-700">Broken: {report.brokenPages.map((b: any) => `${b.url} (${b.status || "no response"})`).join("; ")}</p>}
+            </Panel>
+          )}
+          {tab === "links" && (
+            <Panel title={`Links (${report.links.total} unique · ${report.links.internal} internal · ${report.links.external} external · ${report.links.broken} broken)`} search={query} setSearch={setQuery}>
+              <Table head={["Link", "Type", "Anchor", "Sources", "Status"]}
+                rows={filtered(report.links.list, ["href", "text"]).slice(0, 200).map((l: any) => [
+                  <span key="h" className="block max-w-md truncate text-blue-700">{l.href}</span>,
+                  l.internal ? "Internal" : "External", <span key="a" className="block max-w-[180px] truncate">{l.text || "—"}</span>,
+                  l.sources, l.status === null ? "not checked" : l.status,
+                ])} />
+            </Panel>
+          )}
+          {tab === "images" && (
+            <Panel title={`Images (${report.images.total} unique · ${report.images.noAlt} missing alt)`} search={query} setSearch={setQuery}>
+              <Table head={["Image", "Alt text", "Format", "Lazy", "Size", "Status"]}
+                rows={filtered(report.images.list, ["src", "alt"]).slice(0, 200).map((i: any) => [
+                  <span key="s" className="block max-w-md truncate text-blue-700">{i.src}</span>,
+                  i.alt?.trim() ? <span key="a" className="block max-w-[200px] truncate">{i.alt}</span> : <span key="a" className="font-semibold text-red-600">Missing</span>,
+                  i.format, i.lazy ? "Yes" : "No", i.bytes ? `${Math.round(i.bytes / 1024)} KB` : "—", i.status ?? "not checked",
+                ])} />
+            </Panel>
+          )}
         </div>
       )}
     </div>
+  );
+}
+
+function Panel({ title, children, search, setSearch }: any) {
+  return (
+    <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+        {setSearch && <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search…" className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-blue-600" />}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Table({ head, rows }: { head: string[]; rows: any[][] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <thead><tr className="border-b border-slate-200 text-slate-500">{head.map((h) => <th key={h} className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i} className="border-b border-slate-100 text-slate-700">{r.map((c, j) => <td key={j} className="py-2 pr-4 align-top">{c}</td>)}</tr>)}</tbody>
+      </table>
+      {rows.length === 0 && <p className="py-4 text-slate-500">Nothing matches.</p>}
+    </div>
+  );
+}
+
+function Overview({ report, goDeep, setTab }: any) {
+  const home = report.pages[0];
+  return (
+    <div className="mt-4 space-y-4">
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="text-lg font-bold text-slate-900">Page Deep-Dive</h2>
+        <p className="mt-1 text-sm text-slate-600">Detailed on-page audit of any crawled page: AEO/GEO readiness, snippet editor, schema, headings, keyword density, redirects, tech detector, domain/DNS, performance, link finder and the internal link graph.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">Homepage score {home?.score ?? "—"}</span>
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-600">{report.checksRun} site checks</span>
+          <button onClick={goDeep} className="rounded-xl bg-blue-600 px-5 py-2.5 font-bold text-white hover:bg-blue-700">OPEN PAGE DEEP-DIVE</button>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="font-bold text-slate-900">Site Health</h3>
+          <div className="mt-2 flex items-end gap-2"><span className="text-5xl font-extrabold" style={{ color: scoreColor(report.health) }}>{report.health}%</span>
+            <span className="pb-1.5 text-sm text-slate-500">{report.health >= 80 ? "Good shape" : report.health >= 55 ? "Needs work — start with Fix first below" : "Poor — fix errors first"}</span></div>
+          <div className="mt-3"><Bar value={report.health} color={scoreColor(report.health)} /></div>
+          <div className="mt-4 space-y-2 text-sm">
+            {[["Errors", report.errors, sevColor.error], ["Warnings", report.warnings, sevColor.warning], ["Notices", report.notices, sevColor.notice]].map(([label, n, color]: any) => (
+              <div key={label} className="flex items-center gap-3"><span className="w-20 text-slate-600">{label}</span>
+                <div className="flex-1"><Bar value={Math.min(100, (n / Math.max(1, report.errors + report.warnings + report.notices)) * 100)} color={color} /></div>
+                <b className="w-14 text-right text-slate-900">{n.toLocaleString()}</b></div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-slate-400">{report.totalPassed.toLocaleString()} of {report.totalApplicable.toLocaleString()} applicable checks passed across {report.pages.length} pages.</p>
+        </div>
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="font-bold text-slate-900">Crawled Pages</h3>
+          <div className="mt-2 text-5xl font-extrabold text-slate-900">{report.crawled.total}</div>
+          <div className="mt-4 space-y-1.5 text-sm text-slate-600">
+            <p>● Healthy (no errors): <b className="text-slate-900">{report.crawled.healthy}</b></p>
+            <p>● Broken: <b className="text-slate-900">{report.crawled.broken}</b></p>
+            <p>● Have issues: <b className="text-slate-900">{report.crawled.haveIssues}</b></p>
+            <p>● Redirects: <b className="text-slate-900">{report.crawled.redirects}</b></p>
+            <p>● Blocked: <b className="text-slate-900">{report.crawled.blocked}</b></p>
+          </div>
+          <p className="mt-3 text-xs text-slate-400">robots.txt {report.site.robots ? "✓" : "✗"} · sitemap.xml {report.site.sitemap ? `✓ (${report.site.sitemapUrls} URLs)` : "✗"} · llms.txt {report.site.llmsTxt ? "✓" : "✗"} · duplicate titles {report.site.duplicateTitles} · duplicate descriptions {report.site.duplicateDescriptions}</p>
+          {report.site.exposedCount > 0 && <p className="mt-2 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">⚠ Sensitive paths publicly reachable: {report.site.exposed.filter((e: any) => e.exposed).map((e: any) => e.path).join(", ")} — block these immediately.</p>}
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="font-bold text-slate-900">Fix first</h3>
+        <div className="mt-2 space-y-2">
+          {report.issues.slice(0, 5).map((i: Issue) => (
+            <button key={i.id} onClick={() => setTab("issues")} className="flex w-full items-center gap-3 rounded-xl bg-slate-50 px-4 py-3 text-left hover:bg-blue-50">
+              <span className="rounded-full px-2 py-0.5 text-xs font-bold text-white" style={{ background: sevColor[i.sev] }}>{i.sev.toUpperCase()}</span>
+              <span className="flex-1 font-medium text-slate-800">{i.name}</span>
+              <span className="text-sm text-slate-500">{i.pages.length} pages</span>
+            </button>
+          ))}
+          {report.issues.length === 0 && <p className="text-slate-600">No issues found in the crawled pages. Excellent.</p>}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="mb-3 text-lg font-bold text-slate-900">Thematic Reports</h3>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {report.thematic.map((t: any) => (
+            <div key={t.name} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-baseline justify-between"><h4 className="font-bold text-slate-900">{t.name}</h4>
+                <span className="text-2xl font-extrabold" style={{ color: scoreColor(t.score) }}>{t.score}%</span></div>
+              <div className="mt-2"><Bar value={t.score} color={scoreColor(t.score)} /></div>
+              <p className="mt-2 text-xs text-slate-400">{t.passed}/{t.applicable} checks passed</p>
+              <button onClick={() => setTab("issues")} className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700">VIEW DETAILS</button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const SECTIONS = ["Overview", "Audit", "On-Page SEO", "Technical SEO", "Page Analysis", "Performance", "Mobile", "Technical Checks", "Social", "Snippet", "Content Quality"];
+
+function DeepDive({ report, deep, deepUrl, setDeepUrl, runDeep, loading, section, setSection, snippetTitle, setSnippetTitle, snippetDesc, setSnippetDesc }: any) {
+  return (
+    <div className="mt-4">
+      <p className="text-sm leading-relaxed text-slate-600">
+        This is the detailed on-page audit — showing your homepage (or the page you entered) by default. Pick any crawled page below for the same detail on that page.
+        Inside: AEO/GEO readiness, snippet editor, schema, headings, keyword density, redirects, tech detector, domain/DNS, performance, link finder and the internal link graph.
+        It runs separately from the site checks and does not change the site score. A few things a browser would measure exactly (rendered mobile layout, JavaScript-rendered content,
+        browser-measured speed) are labelled as estimates or not measured, never guessed.
+      </p>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <label className="font-medium text-slate-700">Deep-dive page:</label>
+        <select value={deepUrl} onChange={(e) => setDeepUrl(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900">
+          {report.pages.map((p: PageSum) => <option key={p.url} value={p.url}>{p.url}</option>)}
+        </select>
+        <button onClick={() => runDeep()} disabled={loading} className="rounded-xl bg-blue-600 px-6 py-2.5 font-bold text-white hover:bg-blue-700 disabled:opacity-60">
+          {loading ? "Analyzing…" : "DEEP-DIVE THIS PAGE"}
+        </button>
+      </div>
+      {deep && <p className="mt-2 text-sm font-medium text-slate-600">Deep-dive ready for {deep.url}</p>}
+      {deep && <p className="mt-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm">{deep.resourceCapNote}</p>}
+
+      {deep && (
+        <div className="mt-4 flex flex-col gap-4 lg:flex-row">
+          <aside className="shrink-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm lg:w-60">
+            <div className="font-bold text-slate-900">Loophalt Site Auditor</div>
+            <span className="mt-1 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700">FREE TOOL</span>
+            <div className="mt-2 text-xs font-bold tracking-widest text-slate-400">PAGE DEEP-DIVE</div>
+            <nav className="mt-3 flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+              {SECTIONS.map((s) => (
+                <button key={s} onClick={() => setSection(s)}
+                  className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm font-bold tracking-wide ${section === s ? "border-l-4 border-blue-600 bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50"}`}>
+                  {s.toUpperCase()}
+                </button>
+              ))}
+            </nav>
+          </aside>
+          <div className="min-w-0 flex-1">
+            <a href={deep.url} target="_blank" rel="noopener noreferrer" className="break-all font-bold text-blue-700 underline">{deep.url}</a>
+            <SectionBody deep={deep} report={report} section={section}
+              snippetTitle={snippetTitle} setSnippetTitle={setSnippetTitle} snippetDesc={snippetDesc} setSnippetDesc={setSnippetDesc} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Card({ title, children }: any) {
+  return <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"><h3 className="mb-3 font-bold text-slate-900">{title}</h3>{children}</div>;
+}
+function Rows({ rows }: { rows: [string, any][] }) {
+  return <div className="space-y-1.5 text-sm">{rows.map(([k, v]) => <p key={k} className="flex gap-2"><span className="w-44 shrink-0 text-slate-500">{k}</span><span className="min-w-0 break-words font-medium text-slate-800">{v}</span></p>)}</div>;
+}
+
+function SectionBody({ deep, report, section, snippetTitle, setSnippetTitle, snippetDesc, setSnippetDesc }: any) {
+  const [showIndex, setShowIndex] = useState(false);
+  const graph = useMemo(() => report.graph as { url: string; out: string[] }[], [report]);
+  if (section === "Overview") {
+    const idxPass = deep.indexability.filter((i: any) => i.ok).length;
+    return (
+      <div>
+        <div className="mt-3 grid gap-4 sm:grid-cols-3">
+          <Gauge value={deep.scores.seo} label="SEO" sub="On-Page and Technical" />
+          <Gauge value={deep.scores.aeo} label="AEO" sub="Answer engines (readiness)" />
+          <Gauge value={deep.scores.geo} label="GEO" sub="Generative engines (readiness)" />
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[["Passed", deep.counts.passed], ["Warnings", deep.counts.warnings], ["Errors", deep.counts.errors], ["Info", deep.counts.info]].map(([label, n]: any) => (
+            <div key={label} className="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm">
+              <div className="text-3xl font-extrabold text-slate-900">{n}</div><div className="text-sm text-slate-500">{label}</div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center gap-4">
+            <span className="text-5xl font-extrabold" style={{ color: scoreColor((idxPass / 12) * 100) }}>{idxPass}<span className="text-xl text-slate-400">/12</span></span>
+            <div><div className="font-bold text-slate-900">{idxPass === 12 ? "Every indexability check passes" : `${12 - idxPass} indexability check${12 - idxPass > 1 ? "s" : ""} failing`}</div>
+              <div className="text-sm text-slate-500">{idxPass >= 10 ? "This page can be indexed" : "This page may not be indexed"}</div></div>
+          </div>
+          <div className="mt-3 flex gap-1">{deep.indexability.map((i: any, x: number) => <div key={x} className="h-2 flex-1 rounded-full" style={{ background: i.ok ? "#059669" : "#dc2626" }} />)}</div>
+          <button onClick={() => setShowIndex(!showIndex)} className="mt-3 font-semibold text-slate-800">▶ Show 12 indexability checks</button>
+          {showIndex && <div className="mt-2 space-y-1 text-sm">{deep.indexability.map((i: any) => <p key={i.name}>{i.ok ? "✅" : "❌"} {i.name}</p>)}</div>}
+        </div>
+        <Card title="Page">
+          <Rows rows={[["Title", deep.page.title || "—"], ["Meta description", deep.page.desc || "—"], ["Canonical", deep.page.canonical || "—"],
+            ["Words", deep.page.words], ["Response", `${deep.ms} ms · HTTP ${deep.status}`], ["HTML size", `${Math.round(deep.bytes / 1024)} KB`]]} />
+        </Card>
+      </div>
+    );
+  }
+  if (section === "Audit") return (
+    <Card title={`Deep-dive checks (${deep.checksRun} run)`}>
+      <div className="space-y-1.5 text-sm">
+        {deep.checks.map((c: any) => (
+          <p key={c.id} className="flex flex-wrap items-center gap-2 border-b border-slate-50 py-1.5">
+            <span>{c.state === "pass" ? "✅" : c.state === "na" ? "➖" : c.sev === "error" ? "🛑" : c.sev === "warning" ? "⚠️" : "ℹ️"}</span>
+            <span className="font-medium text-slate-800">{c.name}</span>
+            <span className="text-xs text-slate-400">{c.cat}{c.state === "na" ? " · not applicable" : ""}</span>
+            {c.state === "fail" && <span className="w-full text-slate-500">{c.fix}</span>}
+          </p>
+        ))}
+      </div>
+    </Card>
+  );
+  if (section === "On-Page SEO") return (
+    <div>
+      <Card title="Title & meta"><Rows rows={[["Title", `${deep.page.title || "—"} (${deep.page.title.length} chars)`], ["Description", `${deep.page.desc || "—"} (${deep.page.desc.length} chars)`], ["H1", deep.page.headings.filter((h: any) => h.level === 1).map((h: any) => h.text).join(" | ") || "—"]]} /></Card>
+      <Card title="Headings outline">
+        {deep.page.headings.length ? deep.page.headings.map((h: any, i: number) => <p key={i} className="py-0.5 text-sm" style={{ paddingLeft: (h.level - 1) * 18 }}><b className="text-blue-700">H{h.level}</b> <span className="text-slate-700">{h.text}</span></p>) : <p className="text-sm text-slate-500">No headings found.</p>}
+      </Card>
+      <Card title="Keyword density">
+        <Table head={["Keyword", "Count", "Density"]} rows={deep.keywords.map((k: any) => [k.word, k.count, `${k.density}%`])} />
+      </Card>
+    </div>
+  );
+  if (section === "Technical SEO") return (
+    <div>
+      <Card title="Redirects & indexation"><Rows rows={[
+        ["Redirect chain", deep.chain.map((c: any) => `${c.url} → ${c.status}`).join("  ·  ")],
+        ["Canonical", deep.page.canonical || "—"], ["Robots meta", deep.page.robotsMeta || "—"],
+        ["robots.txt", deep.robots.present ? `Present${deep.robots.sitemapDeclared ? ", sitemap declared" : ""}` : "Missing"],
+        ["sitemap.xml", deep.sitemap ? "Present" : "Missing"], ["llms.txt", deep.llmsTxt ? "Present" : "Missing"],
+        ["AI crawlers", deep.robots.aiBots.map((b: any) => `${b.bot}: ${b.blocked ? "blocked" : "allowed"}`).join(" · ")],
+      ]} /></Card>
+      <Card title="Tech detector"><p className="text-sm text-slate-700">{deep.tech.length ? deep.tech.join(" · ") : "No platform signals detected from headers."}</p></Card>
+      <Card title="Domain / DNS">
+        <Rows rows={Object.entries(deep.dns).map(([k, v]: any) => [k, v.length ? v.join("  ·  ") : "—"])} />
+      </Card>
+    </div>
+  );
+  if (section === "Page Analysis") return (
+    <div>
+      <Card title={`Schema / structured data (${deep.schema.types.join(", ") || "none"})`}>
+        {deep.schema.raw.length ? deep.schema.raw.map((s: string, i: number) => <pre key={i} className="mb-2 max-h-64 overflow-auto rounded-xl bg-slate-900 p-3 text-xs text-emerald-200">{s}</pre>)
+          : <p className="text-sm text-slate-500">No JSON-LD structured data on this page.</p>}
+      </Card>
+      <Card title="Link finder">
+        <p className="mb-2 text-sm text-slate-600">{deep.links.internal.length} internal · {deep.links.external.length} external links on this page.</p>
+        <Table head={["Link", "Anchor", "Type"]} rows={[...deep.links.internal, ...deep.links.external].slice(0, 100).map((l: any) => [
+          <span key="h" className="block max-w-md truncate text-blue-700">{l.href}</span>, l.text || "—", l.internal ? "Internal" : "External"])} />
+      </Card>
+      <Card title="Internal link graph (crawled pages)">
+        <div className="space-y-1.5 text-sm">
+          {graph.map((g) => <p key={g.url} className="truncate"><span className="font-medium text-blue-700">{g.url}</span> <span className="text-slate-400">→ {g.out.length} crawled page{g.out.length === 1 ? "" : "s"}</span></p>)}
+        </div>
+      </Card>
+    </div>
+  );
+  if (section === "Performance") return (
+    <Card title="Performance (server-measured)">
+      <Rows rows={[["Response time", `${deep.performance.responseMs} ms`], ["HTML size", `${Math.round(deep.performance.htmlBytes / 1024)} KB`],
+        ["Scripts", deep.performance.scripts], ["Stylesheets", deep.performance.styles], ["Images", deep.performance.images],
+        ["Compression", deep.performance.compression || "none"], ["Cache-Control", deep.performance.cache || "—"]]} />
+      <p className="mt-3 text-sm text-slate-500">{deep.performance.note}</p>
+      <h4 className="mb-2 mt-4 font-bold text-slate-900">Image resource sizes</h4>
+      <Table head={["Resource", "Size", "Status"]} rows={deep.resources.map((r: any) => [<span key="u" className="block max-w-md truncate text-blue-700">{r.url}</span>, r.bytes ? `${Math.round(r.bytes / 1024)} KB` : "—", r.status])} />
+    </Card>
+  );
+  if (section === "Mobile") return (
+    <Card title="Mobile">
+      <Rows rows={[["Viewport meta", deep.mobile.viewport || "Missing"], ["Zoom", /user-scalable\s*=\s*no/.test(deep.mobile.viewport) ? "Disabled (bad)" : "Allowed"]]} />
+      <p className="mt-3 text-sm text-slate-500">{deep.mobile.note}</p>
+    </Card>
+  );
+  if (section === "Technical Checks") return (
+    <Card title="HTTPS, security headers & response">
+      <Rows rows={[["Status", deep.status], ["HTTPS", deep.url.startsWith("https:") ? "Yes" : "No"],
+        ...["strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy", "permissions-policy", "content-encoding", "server"].map((k): [string, any] => [k, deep.headers[k] || "—"] )]} />
+    </Card>
+  );
+  if (section === "Social") return (
+    <Card title="Social / Open Graph">
+      <Rows rows={[...Object.entries(deep.social.og), ...Object.entries(deep.social.twitter)].map(([k, v]: any) => [k, v || "—"])} />
+      {deep.social.og["og:image"] && <img src={deep.social.og["og:image"]} alt="Open Graph preview" loading="lazy" className="mt-3 max-w-md rounded-xl border border-slate-200" />}
+      <p className="mt-3 text-sm text-slate-600">Profiles: {deep.social.profiles.length ? deep.social.profiles.join(" · ") : "none linked"}</p>
+    </Card>
+  );
+  if (section === "Snippet") return (
+    <Card title="Snippet editor">
+      <label className="text-sm font-semibold text-slate-700">Title ({snippetTitle.length}/60)</label>
+      <input value={snippetTitle} onChange={(e) => setSnippetTitle(e.target.value)} className="mb-1 mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" />
+      <Bar value={(snippetTitle.length / 60) * 100} color={snippetTitle.length > 60 ? "#dc2626" : "#059669"} />
+      <label className="mt-4 block text-sm font-semibold text-slate-700">Meta description ({snippetDesc.length}/160)</label>
+      <textarea value={snippetDesc} onChange={(e) => setSnippetDesc(e.target.value)} rows={3} className="mb-1 mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" />
+      <Bar value={(snippetDesc.length / 160) * 100} color={snippetDesc.length > 160 ? "#dc2626" : "#059669"} />
+      <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4">
+        <p className="text-sm text-slate-600">{new URL(deep.url).hostname}</p>
+        <p className="truncate text-xl text-blue-800">{snippetTitle || "Page title"}</p>
+        <p className="text-sm text-slate-600">{snippetDesc || "Meta description preview…"}</p>
+      </div>
+      <p className="mt-2 text-xs text-slate-400">Preview only — edit here to test lengths, then apply the change on your site.</p>
+    </Card>
+  );
+  return (
+    <Card title="Content Quality">
+      <Rows rows={[["Word count", deep.page.words], ["Readability (Flesch)", deep.readability.flesch], ["Reading grade", deep.readability.grade],
+        ["Avg sentence length", `${deep.readability.avgSentence} words`], ["Author", deep.page.author || "—"],
+        ["Published", deep.page.published || "—"], ["Modified", deep.page.modified || "—"],
+        ["Thin content", deep.page.words < 300 ? "Yes — under 300 words" : "No"]]} />
+      <p className="mt-3 text-sm text-slate-500">Duplicate title/description across the crawl: {report.site.duplicateTitles} / {report.site.duplicateDescriptions} pages.</p>
+    </Card>
   );
 }

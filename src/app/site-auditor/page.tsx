@@ -3,7 +3,7 @@ import { SectionHead, Icon, btnOutline } from "@/components/ui";
 import SiteAuditor from "./SiteAuditor";
 
 export const metadata = {
-  title: "Loophalt Site Auditor — Free Website Security Report",
+  title: "Loophalt Site Auditor — Free SEO, AEO & GEO Website Audit",
   description:
     "One click, full report: scan any website for security headers, exposed .env/.git files, HTTPS, speed, SEO basics and compliance — operator identity, cookie consent banner, privacy policy, terms and company details — with a score out of 100 and a fix for every issue. Free, no sign-up.",
   keywords: [
@@ -70,7 +70,7 @@ export default function SiteAuditorPage() {
         asH1
         eyebrow="Loophalt · Free tool"
         title="Loophalt Site Auditor — your whole site report in one click"
-        sub="Enter any website and get the full picture: overall score, security headers, exposed files, speed, SEO and compliance — cookie consent, privacy policy, terms and company details. Every issue with its fix. Free, no sign-up."
+        sub="Enter any website: we crawl up to 1,000 pages live and run 80+ checks per page — site health, errors, thematic reports, Page Deep-Dive with SEO/AEO/GEO scores, snippet editor, schema, keyword density and internal link graph. Every issue with its fix. Free, no sign-up."
       />
       <SiteAuditor />
 
