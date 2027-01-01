@@ -86,7 +86,37 @@ function parseTable(block: string, key: number): React.ReactNode {
   );
 }
 
-export default function BlogContent({ blocks }: { blocks: string[] }) {
+// Blog content arrives either as JSON blocks (one element per paragraph,
+// tables/lists may be multi-line inside one element) or as plain markdown
+// split on "\n" (one element per line, so a table arrives as many single
+// "|" lines). Normalise both shapes to one element per line, except that
+// consecutive table lines are grouped back into a single table block —
+// without this, tables rendered as raw pipe text (fixed 2027-01-01).
+function normalizeBlocks(blocks: string[]): string[] {
+  const out: string[] = [];
+  let table: string[] = [];
+  const flushTable = () => {
+    if (table.length >= 2) out.push(table.join("\n"));
+    else out.push(...table);
+    table = [];
+  };
+  for (const block of blocks) {
+    for (const rawLine of String(block).split("\n")) {
+      const line = rawLine.trim();
+      if (line.startsWith("|")) {
+        table.push(line);
+      } else {
+        flushTable();
+        out.push(line);
+      }
+    }
+  }
+  flushTable();
+  return out;
+}
+
+export default function BlogContent({ blocks: rawBlocks }: { blocks: string[] }) {
+  const blocks = normalizeBlocks(rawBlocks);
   const out: React.ReactNode[] = [];
   let list: string[] = [];
   let olist: string[] = [];
@@ -139,20 +169,24 @@ export default function BlogContent({ blocks }: { blocks: string[] }) {
       flushLists(`${i}`);
       out.push(
         <h2 key={i} className="font-display text-2xl font-bold text-stone-900 mt-10 mb-4">
-          {b.slice(3)}
+          {renderInline(b.slice(3), `h2-${i}`)}
         </h2>
       );
     } else if (b.startsWith("### ")) {
       flushLists(`${i}`);
       out.push(
         <h3 key={i} className="font-display text-xl font-bold text-stone-900 mt-8 mb-3">
-          {b.slice(4)}
+          {renderInline(b.slice(4), `h3-${i}`)}
         </h3>
       );
-    } else if (b.startsWith("- ")) {
-      list.push(b.slice(2));
-    } else if (/^\d+\.\s/.test(b)) {
-      olist.push(b.replace(/^\d+\.\s/, ""));
+    } else if (b.startsWith("- ") || b.startsWith("• ") || b.startsWith("* ")) {
+      // Strip any repeated bullet marker inside the item ("- • text")
+      // so the rendered bullet is not duplicated.
+      list.push(b.slice(2).replace(/^(?:•|-|–|\*)\s+/, ""));
+    } else if (/^\d+[.)]\s/.test(b)) {
+      // Strip a repeated number inside the item ("1. 1. text") so the
+      // rendered number is not duplicated.
+      olist.push(b.replace(/^\d+[.)]\s+/, "").replace(/^\d+[.)]\s+/, "").replace(/^(?:•|-)\s+/, ""));
     } else if (b.startsWith("> ")) {
       flushLists(`${i}`);
       out.push(
